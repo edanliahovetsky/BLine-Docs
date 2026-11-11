@@ -28,8 +28,6 @@ var table = new TelemetryTable(new DataLogTelemetryBackend(DataLogManager.getLog
 paths.withTelemetry(table);
 ```
 
-Commands built before `withTelemetry()` is called do not log to the table.
-
 ## Logging Callbacks
 
 The logging callbacks receive each key and value as a `Pair`. There is one callback for each value type. The callbacks are static and apply to every path command. Register them once during robot initialization.
@@ -71,7 +69,8 @@ BLine-Lib does not log the robot's measured velocity or heading. Log them from t
 | --- | --- | --- |
 | `remainingPathDistanceMeters` | m | Distance from the robot to the end of the path, along the remaining segments. |
 | `rawTranslationControllerOutput` | m/s | Translation PID output before the maximum velocity clamp. |
-| `translationControllerOutput` | m/s | Translation request after the clamp, before cross-track correction and acceleration limits. |
+| `clampedTranslationControllerOutput` | m/s | Translation PID output after the maximum velocity clamp. |
+| `translationControllerOutput` | m/s | Translation request after the clamp and minimum velocity, before cross-track correction and acceleration limits. |
 | `maxTranslationVelocityMetersPerSec` | m/s | Active maximum velocity. |
 | `translationElementIndex` | index | Active translation target. |
 
@@ -84,6 +83,8 @@ BLine-Lib does not log the robot's measured velocity or heading. Log them from t
 | `rotationPidOutputRadPerSec` | rad/s | Rotation PID output. |
 | `outputOmegaRadPerSec` | rad/s | Angular velocity sent to the drivetrain. |
 | `rotationOverrideActive` | boolean | A [rotation override](/lib/rotation-overrides/) is active. |
+| `rotationOverrideBypassesConstraints` | boolean | The active override bypasses rotation constraints. |
+| `rotationOverrideOmegaRadPerSec` | rad/s | Angular velocity requested by the override. |
 
 ### Cross-Track and Geometry
 

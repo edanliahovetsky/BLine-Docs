@@ -53,10 +53,10 @@ The following options apply only to the command they are called on. Each returns
 | --- | --- |
 | `withPoseReset()` | Resets odometry to the path's start each time the command runs. Off by default. |
 | `withShouldFlip(BooleanSupplier)` | Overrides the builder's flip policy for this command. See [Alliance Flip and Mirror](/lib/alliance-flip/). |
-| `withShouldMirror(BooleanSupplier)` | Mirrors this command's path when the supplier returns `true`. |
+| `withShouldMirror(BooleanSupplier)` | Mirrors this command's path when the supplier returns `true`. See [Mirroring](/lib/alliance-flip/#mirroring). |
 | `withTankDriveDirection(DriveDirection)` | Overrides the path's saved tank driving direction. Tank drive only. |
 
-Each time the command starts, it copies the current `Path`, applies flip and mirror, and then resets the pose if requested. Changes to a `Path` object affect the next run of a command, not a run in progress. Path files are not reread automatically.
+Each run starts from a fresh copy of the `Path`, so changes to a `Path` object affect the next run, not a run in progress. Path files are not reread automatically. See [Command Start](/reference/library/#command-start).
 
 ## Pose Reset
 

@@ -19,13 +19,13 @@ This guide covers creating a one-meter test path, exporting it to a robot projec
 
 <Steps>
 
-1. **Create the path.** In BLine Web, choose the **Waypoint** tool and place a start waypoint. Place a second waypoint 1 meter in front of it with the same heading.
+1. **Create the path.** In BLine Web, choose **File → New Path**. In the **Project Navigator**, name the path `first-path` and select it to open it on the canvas. Choose the **Waypoint** tool and place a start waypoint, then place a second waypoint 1 meter in front of it with the same heading.
 
     <Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
 
 2. **Set test limits.** Open **File → Settings → Path Defaults**. Set **Default Max Velocity (m/s)** to `0.5` and **Default Max Accel (m/s2)** to `0.5`.
 
-3. **Export the path.** Open **File → Import / Export → Export Autos Folder...** and select the robot project's `src/main/deploy` folder.
+3. **Save the path to the robot project.** In the browser, choose **File → Import / Export → Export Autos Folder...** and select the robot project's `src/main/deploy` folder. In the desktop app, choose **File → Folder → Open Project Folder...** and select the robot project; paths save directly to `src/main/deploy/autos`.
 
     ```text
     src/main/deploy/autos/
@@ -68,7 +68,7 @@ This guide covers creating a one-meter test path, exporting it to a robot projec
     </TabItem>
     </Tabs>
 
-5. **Schedule the path in autonomous.** `new Path("first-path")` loads `autos/paths/first-path.json` from the deploy folder.
+5. **Schedule the path in autonomous.** `new Path("first-path")` loads `autos/paths/first-path.json` from the deploy folder. Schedule the command in `autonomousInit()` or an autonomous op mode, and run the command scheduler every loop in `robotPeriodic()`.
 
     <Tabs syncKey="cmd">
     <TabItem label="Commands v3">
@@ -85,7 +85,7 @@ This guide covers creating a one-meter test path, exporting it to a robot projec
     </TabItem>
     </Tabs>
 
-    Complete robot classes are available for [Commands v3](/examples/BLineAutoV3.java) and [Commands v2](/examples/BLineAutoV2.java).
+    See [Recipes](/lib/recipes/#timedrobot) for the full `TimedRobot` lifecycle. Complete robot classes are available for [Commands v3](/examples/BLineAutoV3.java) and [Commands v2](/examples/BLineAutoV2.java).
 
 </Steps>
 

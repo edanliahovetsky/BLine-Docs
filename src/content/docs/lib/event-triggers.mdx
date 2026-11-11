@@ -10,7 +10,7 @@ In BLine, event triggers are used to run commands while a path is being followed
 
 ## Add an Event Trigger
 
-In BLine Web, choose the **Event** tool and click a segment of the path. In the **Elements** tab, set the **Lib Key** and **Event Pos (0-1)**. Lib Keys can be managed in **File → Settings → Event Triggers**.
+In BLine Web, choose the **Event** tool and click a segment of the path. In the **Elements** tab, set the **Lib Key** and **Event Pos (0-1)**. Lib Keys can be managed in **File → Settings → Event Triggers**; see [Settings](/web/settings/#event-triggers).
 
 <Lesson id="event-triggers" title="Event triggers" min={3} />
 
@@ -41,14 +41,7 @@ FollowPath.registerEventTrigger("log", () -> System.out.println("Reached log eve
 
 Event commands run in parallel with the path. If an event command requires a subsystem that is used by another command in the same autonomous routine, WPILib cancels one of the two commands.
 
-In Commands v2, compose autonomous routines with `BLineCommandsV2` to avoid this conflict:
-
-```java
-var auto = BLineCommandsV2.sequence(
-    paths.build(new Path("collect")).withPoseReset(),
-    paths.build(new Path("score"))
-);
-```
+In Commands v2, compose routines with `BLineCommandsV2`. In Commands v3, await paths inside `Command.noRequirements(...)`. See [Sequence Paths](/lib/build-an-auto/#sequence-paths).
 
 ## Ending Event Commands
 

@@ -9,6 +9,19 @@ In BLine, a path is an ordered list of path elements. The robot visits translati
 
 Elements are added with the tools on the left side of the canvas and edited in the properties panel below the **Elements** list.
 
+## Canvas Tools
+
+| Tool | Key | Use |
+| --- | --- | --- |
+| **Select** | `V` | Select, move, and rotate elements. |
+| **Waypoint** | `1` | Place a [waypoint](#waypoints). |
+| **Translation** | `2` | Place a [translation target](#translation-targets). |
+| **Rotation** | `3` | Place a [rotation target](#rotation-targets) on a segment. |
+| **Event** | `4` | Place an [event trigger](#event-triggers) on a segment. |
+| **Curve** | `C` | Drag a stroke on the canvas. The stroke is converted into translation targets. |
+
+`Esc` returns to the **Select** tool. See [Controls and Shortcuts](/web/shortcuts/) for every shortcut.
+
 <Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
 
 ## Waypoints
@@ -24,7 +37,7 @@ A translation target sets a position without a heading. Translation targets are 
 
 ## Rotation Targets
 
-A rotation target sets the heading the robot should reach at a position along a segment. Intermediate rotation targets are ignored on tank drivetrains.
+A rotation target sets the heading the robot should reach at a position along a segment. Tank drivetrains use only the final waypoint's heading; intermediate rotation targets and waypoint headings are ignored.
 
 - **Rotation Pos (0-1)**: The position along the segment, where `0` is the start of the segment and `1` is the end.
 - **Profiled Rotation**: When enabled, the target heading changes gradually as the robot moves along the segment. When disabled, the robot turns toward the new heading immediately, within its rotation limits.
@@ -40,11 +53,11 @@ An event trigger runs a robot command when the robot passes its position on a se
 
 ## Handoffs
 
-A handoff is the moment the follower switches from one translation target to the next. The robot does not stop at intermediate targets. The handoff distance for each target is shown as a dashed circle on the canvas and can be edited in the **Constraints** tab.
+A handoff is the moment the follower switches from one translation target to the next. The robot does not stop at intermediate targets. Each intermediate target has a **handoff radius**, shown as a dashed circle on the canvas and edited in the **Constraints** tab.
 
 Each target uses one of two handoff modes:
 
-- **Radius**: The follower switches targets when the robot is within the handoff distance of the target. This is the default.
+- **Radius**: The follower switches targets when the robot is within the handoff radius of the target. This is the default.
 - **Progress**: The follower switches targets when the robot has traveled far enough along the segment, even if it is not close to the target.
 
 The project default is set in **File → Settings → Path Defaults** with **Default Handoff Mode** and **Default Handoff Distance (m)**.

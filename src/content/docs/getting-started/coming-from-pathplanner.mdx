@@ -28,7 +28,7 @@ This page maps PathPlanner concepts to their BLine equivalents for teams that ha
 
 ### Path Shape
 
-PathPlanner paths are Bézier splines shaped by anchor and control points. BLine paths are polylines: straight segments between translation targets and waypoints. The robot does not stop at intermediate targets. When it comes within a target's **handoff radius**, BLine-Lib switches to the next target and the robot begins its turn. A larger handoff radius starts the turn earlier.
+PathPlanner paths are Bézier splines shaped by anchor and control points. BLine paths are polylines: straight segments between translation targets and waypoints. The robot passes through intermediate targets without stopping; see [Handoffs](/web/editing-paths/#handoffs).
 
 BLine-Lib does not generate a trajectory. On each loop, it commands a velocity toward the current target, limited by the path's velocity and acceleration constraints. See [How BLine Works](/getting-started/how-bline-works/).
 

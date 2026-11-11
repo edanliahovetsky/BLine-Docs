@@ -15,7 +15,7 @@ All fields are inside a `kinematic_constraints` object.
 | --- | --- | --- | --- | --- |
 | `default_max_velocity_meters_per_sec` | number | m/s | `4.5` | Maximum translation speed. **Default Max Velocity (m/s)**. |
 | `default_max_acceleration_meters_per_sec2` | number | m/s² | `12` | Maximum translation acceleration. **Default Max Accel (m/s2)**. |
-| `default_intermediate_handoff_radius_meters` | number | m | `0.45` | Handoff distance for translation targets that do not set their own. **Default Handoff Distance (m)**. |
+| `default_intermediate_handoff_radius_meters` | number | m | `0.45` | Handoff radius for translation targets that do not set their own. **Default Handoff Distance (m)**. |
 | `default_handoff_mode` | string | — | `"radius"` | `"radius"` or `"progress"`. Used by paths and targets that do not set a mode. **Default Handoff Mode**. |
 | `default_max_velocity_deg_per_sec` | number | deg/s | `720` | Maximum rotation speed. **Default Max Rot Vel (deg/s)**. |
 | `default_max_acceleration_deg_per_sec2` | number | deg/s² | `1500` | Maximum rotation acceleration. **Default Max Rot Accel (deg/s2)**. |
@@ -24,7 +24,7 @@ All fields are inside a `kinematic_constraints` object.
 
 The Default column lists the values in a new BLine Web project. BLine Web omits `default_handoff_mode` until it is set; BLine-Lib then uses `"radius"`.
 
-Velocity, acceleration, and tolerance values must be finite and positive. The handoff distance must be 0 or greater. An invalid value stops a path from running; the path command logs a warning that starts with `FollowPath:` and ends.
+Velocity, acceleration, and tolerance values must be finite and positive. The handoff radius must be 0 or greater. An invalid value stops a path from running; the path command logs a warning that starts with `FollowPath:` and ends.
 
 ## Missing Fields
 

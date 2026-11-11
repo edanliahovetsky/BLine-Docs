@@ -40,7 +40,7 @@ A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoi
 | --- | --- | --- | --- | --- |
 | `x_meters` | number | m | Required | Field X coordinate. |
 | `y_meters` | number | m | Required | Field Y coordinate. |
-| `intermediate_handoff_radius_meters` | number | m | Optional; `config.json` default | Handoff distance for this target. Must be 0 or greater. Not used on the final target. |
+| `intermediate_handoff_radius_meters` | number | m | Optional; `config.json` default | Handoff radius for this target. Must be 0 or greater. Not used on the final target. |
 | `handoff_mode` | string | — | Optional; path or project default | `"radius"` or `"progress"` for this target. |
 
 ### Rotation Target
@@ -100,7 +100,7 @@ BLine Web also writes these keys to record how a value was created. BLine-Lib ig
 
 | Key | Location | Meaning |
 | --- | --- | --- |
-| `handoff_radius_source` | Translation target | `"auto"` when the handoff distance is generated rather than set manually. |
+| `handoff_radius_source` | Translation target | `"auto"` when the handoff radius is generated rather than set manually. |
 | `source` | Ranged constraint entry | `"auto_velocity"` when the range is generated rather than set manually. |
 
 ## Example

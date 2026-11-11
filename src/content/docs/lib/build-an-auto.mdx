@@ -85,6 +85,7 @@ In WPILib 2027, autonomous routines are selected as op modes in the Driver Stati
 <Tabs syncKey="cmd">
 <TabItem label="Commands v3">
 ```java
+import bline.commands.FollowPath;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.opmode.Autonomous;
@@ -100,12 +101,16 @@ public class TwoPieceAuto implements OpMode {
 
     @Override public void start() { Scheduler.getDefault().schedule(auto); }
 
-    @Override public void end() { Scheduler.getDefault().cancel(auto); }
+    @Override public void end() {
+        Scheduler.getDefault().cancel(auto);
+        FollowPath.clearPendingEventTriggers();
+    }
 }
 ```
 </TabItem>
 <TabItem label="Commands v2">
 ```java
+import bline.commands.FollowPathV2;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.opmode.Autonomous;
@@ -121,15 +126,18 @@ public class TwoPieceAuto implements OpMode {
 
     @Override public void start() { CommandScheduler.getInstance().schedule(auto); }
 
-    @Override public void end() { CommandScheduler.getInstance().cancel(auto); }
+    @Override public void end() {
+        CommandScheduler.getInstance().cancel(auto);
+        FollowPathV2.clearPendingEventTriggers();
+    }
 }
 ```
 </TabItem>
 </Tabs>
 
-The op mode is constructed when it is selected in the Driver Station, `start()` runs when the robot is enabled, and `end()` runs when it is disabled. The command scheduler must still run every robot loop.
+The op mode is constructed when it is selected in the Driver Station, `start()` runs when the robot is enabled, and `end()` runs when it is disabled. If event commands can still be running, cancel them in `end()` as well; see [End Autonomous](#end-autonomous). The command scheduler must still run every robot loop.
 
-In a `TimedRobot` project, schedule the routine in `autonomousInit()`, as in the [Quick Start](/getting-started/quick-start/).
+In a `TimedRobot` project, schedule the routine in `autonomousInit()`. See [Recipes](/lib/recipes/#timedrobot).
 
 ## End Autonomous
 
@@ -150,13 +158,9 @@ FollowPathV2.clearPendingEventTriggers();
 </TabItem>
 </Tabs>
 
-## Ending Without Stopping
+## Rolling End
 
-A path normally stops the robot at its final waypoint. If the final segment has a minimum translation velocity above zero, the path finishes as soon as the robot is within the end translation tolerance and does not command zero velocity. The last velocity request stays with the drivetrain, and the next command in the routine must take control of it.
-
-:::caution
-After a path that ends without stopping, a drivetrain that holds its last request keeps moving until another command drives or stops it.
-:::
+A path normally stops the robot at its final element. If the final ordinal has a **Min Velocity** above zero, the path has a **rolling end**: it finishes as soon as the robot is within the end translation tolerance and does not command zero velocity. The last velocity request stays with the drivetrain, so the next command in the routine must take control of it. See [Minimum Velocity](/web/constraints/#minimum-velocity) and [Rolling End](/reference/library/#rolling-end).
 
 ## Related
 

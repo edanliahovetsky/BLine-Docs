@@ -15,6 +15,8 @@ paths.withDefaultShouldFlip();
 
 If the alliance is unknown, the path is not flipped. The alliance is checked each time a path command starts.
 
+The flip setting is copied into each command when `build()` is called. Call `withDefaultShouldFlip()` or `withShouldFlip(...)` before building commands; commands that are already built keep the previous setting.
+
 To use a different condition, pass a supplier:
 
 ```java

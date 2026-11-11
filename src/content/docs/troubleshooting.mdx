@@ -11,7 +11,7 @@ BLine-Lib reports most problems as warnings that start with `FollowPath:` in the
 
 ### Robot Crashes at Startup with NoClassDefFoundError
 
-- **BLine-Lib beta.2 or earlier with `OpModeRobot`.** The error names `org/wpilib/command3/Command` or `org/wpilib/command2/Subsystem`. Update to `v2027.0.0-beta.3` and replace `frc.robot.lib.BLine.` with `bline.` in imports. See [Versions](/reference/versions/).
+- **BLine-Lib beta.2 or earlier with `OpModeRobot`.** The error names `org/wpilib/command3/Command` or `org/wpilib/command2/Subsystem`. Update to `v2027.0.0-beta.3` and replace `frc.robot.lib.BLine.` with `bline.` in imports. Remove any `runtimeOnly` dependency on the other command framework that was added as a workaround. See [Versions](/reference/versions/).
 - **Wrong builder for the command framework.** Use `FollowPath.Builder` with Commands v3 and `FollowPathV2.Builder` with Commands v2.
 
 ### Path File Does Not Load
@@ -26,12 +26,12 @@ BLine-Lib reports most problems as warnings that start with `FollowPath:` in the
 
 ### Robot Does Not Start Moving
 
-- **The command scheduler is not running.** Run the scheduler once per loop in `robotPeriodic()`. See [Getting Started with BLine-Lib](/lib/getting-started/).
-- **The path is not valid.** The command logs a `FollowPath:` warning and ends at once. Common causes are a path whose last element is not a waypoint or translation target, and a limit or tolerance of `0`.
+- **The command scheduler is not running.** Run the scheduler once per loop in `robotPeriodic()`. See [Run the Command Scheduler](/lib/getting-started/#run-the-command-scheduler).
+- **The path is not valid.** The command logs a `FollowPath:` warning and ends at once. Common causes are a path whose last element is not a waypoint or translation target, and a maximum velocity, acceleration, or end tolerance of `0`.
 - **Translation gain is zero.** Translation speed is the translation controller's output for the distance remaining. A P gain of `0` requests no speed.
 - **Drive output is not applied.** Confirm that the method passed as the drive output sends the requested velocity to the drivetrain on every call.
 - **Another command took the drive.** A command that requires the drive, including an event command, cancels the path command. See [Event Command Interrupts the Path](#event-command-interrupts-the-path).
-- **`DriveDirection.BACKWARD` on a holonomic drivetrain.** Backward driving requires `DriveType.TANK`.
+- **`withTankDriveDirection(DriveDirection.BACKWARD)` on a holonomic drivetrain.** The command logs a warning and ends. Tank drive directions saved in a path file are ignored by swerve and mecanum.
 
 ### Robot Drives the Wrong Direction
 
@@ -63,17 +63,17 @@ See [Alliance Flip and Mirror](/lib/alliance-flip/).
 - **Measured velocity is not measured.** The velocity supplier must return the drivetrain's measured velocity, not the last commanded velocity.
 - **Gains are too high.** Tune in order: translation, then rotation, then cross-track. Lower the P gain of the controller that oscillates. See [Tuning](/lib/tuning/).
 - **End tolerance is too tight.** Use 0.05 to 0.08 m while tuning, then reduce it in small steps.
-- **Handoff distance is too small.** A robot that circles or rocks around an intermediate target has not entered its handoff radius. Increase the target's handoff distance.
+- **Handoff radius is too small.** A robot that circles or rocks around an intermediate target has not entered its handoff radius. Increase the target's handoff radius.
 - **Wheel slip.** Lower the maximum acceleration, especially with odometry-only localization.
-- **Large pose corrections.** Pose jumps that are large compared to the handoff distance cause sudden corrections. Increase the handoff distance on fast segments.
+- **Large pose corrections.** Pose jumps that are large compared to the handoff radius cause sudden corrections. Increase the handoff radius on fast segments.
 
 ### Robot Skips or Cuts Waypoints
 
 Intermediate waypoints and translation targets are pass-through points. The robot hands off to the next target before it reaches the current one.
 
-- **Handoff distance is large.** The robot turns toward the next target when it is within the handoff distance. Reduce the distance on targets the robot must pass closely.
+- **Handoff radius is large.** The robot turns toward the next target when it is within the handoff radius. Reduce the radius on targets the robot must pass closely.
 - **Progress handoff.** A `progress` target hands off when the robot's projected position passes the threshold, even if the robot is off the line. Use `radius` for targets that must be reached.
-- **Segment shorter than the handoff distance.** If the robot is already within the next target's handoff distance, that target hands off in the same loop.
+- **Segment shorter than the handoff radius.** If the robot is already within the next target's handoff radius, that target hands off in the same loop.
 - **The robot must stop at a point.** Only the final target of a path is reached exactly. End the path at that point and start the next path from it.
 
 See [Library Details](/reference/library/#handoffs).
@@ -87,7 +87,7 @@ A path finishes when the robot is within both end tolerances.
 - **The final heading is not reached.** Increase the rotation P gain, or set a small minimum rotation velocity for the final heading target.
 - **The pose is not updating.** Update odometry or the pose estimator every loop.
 
-Add a timeout to autonomous routines so that a path that cannot finish does not block the routine. See [Build an Auto](/lib/build-an-auto/).
+Add a timeout to autonomous routines so that a path that cannot finish does not block the routine. See [Timeouts](/lib/build-an-auto/#timeouts).
 
 ## Events
 

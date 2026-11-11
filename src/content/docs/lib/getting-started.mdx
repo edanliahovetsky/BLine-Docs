@@ -70,7 +70,7 @@ The velocity supplier must return measured velocity from the drivetrain, not the
 
 ## Run the Command Scheduler
 
-The command scheduler must run once per robot loop. In a `TimedRobot` project, call it in `robotPeriodic()`. If the project already runs the scheduler, do not add a second call.
+The command scheduler must run once per robot loop. In `TimedRobot` and `OpModeRobot` projects, call it in `robotPeriodic()`. See [Recipes](/lib/recipes/#timedrobot). If the project already runs the scheduler, do not add a second call.
 
 ## Next Steps
 

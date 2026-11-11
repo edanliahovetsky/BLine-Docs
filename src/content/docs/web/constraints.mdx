@@ -81,8 +81,10 @@ If every value is Manual, **Generate** is disabled. Set a value to Auto to enabl
 
 **Min Velocity** and **Min Rot Velocity** set a minimum commanded speed over a range. A typical use is the end of a path that leads directly into another path: a minimum velocity near the final element keeps the robot from slowing to a stop before the next path starts. See [Path Groups and Linking](/web/path-groups/#path-linking).
 
+A **Min Velocity** above zero on the final ordinal gives the path a rolling end: the path finishes without commanding zero velocity, and the next command must take over the drivetrain. See [Rolling End](/reference/library/#rolling-end).
+
 :::caution
-Minimum constraints are an advanced tuning feature and are not recommended for most paths. A minimum above the matching maximum is ignored: BLine uses the global default and disables the minimum.
+Minimum constraints are an advanced tuning feature and are not recommended for most paths. A minimum above the matching maximum is ignored: BLine-Lib uses the project default maximum and ignores the minimum.
 :::
 
 ## Related

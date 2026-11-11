@@ -18,7 +18,7 @@ Tuning sets the gains of the three `PIDController` instances passed to the build
 
 The translation output is clamped to the active maximum velocity. BLine-Lib then adds the cross-track correction and applies the velocity and acceleration constraints to the combined request before sending it to the drivetrain. Because the constraints are applied after the controllers, the same gains respond differently under different constraints.
 
-BLine-Lib enables continuous input on the rotation controller and resets all three controllers each time a path command starts. Gains, integral settings, and the controller period are not changed.
+BLine-Lib enables continuous input on the rotation controller and resets all three controllers each time a path command starts. Gains, integral settings, and the controller period are not changed. BLine-Lib sets each controller's tolerance from the path's end tolerances.
 
 ## Before Tuning
 
@@ -46,7 +46,7 @@ BLine works with odometry alone. Wheel slip causes odometry to drift, so keep th
 
     Plot `targetRotationDeg`, the measured heading, `rotationPidOutputRadPerSec`, and `outputOmegaRadPerSec`. Increase P until the heading follows the target without lag. Reduce P if the heading overshoots or oscillates. Repeat with an end heading near 180° to check wraparound.
 
-3. **Tune cross-track.** Restore the rotation gain. Create one long straight segment. Place the robot about 0.25 meters to one side of the segment, parallel to it, and run the path without `withPoseReset()` so the offset is measured.
+3. **Tune cross-track.** Restore the rotation gain. Create one long straight segment. Place the robot at the start waypoint, about 0.25 meters to one side (inside its handoff radius, 0.45 m by default) and parallel to the segment. Run the path without `withPoseReset()` so the offset is measured.
 
     Plot `crossTrackError` and `crossTrackControllerOutput`. Increase P until the error returns to zero within the segment. Reduce P if the robot crosses the line repeatedly. Repeat from the other side.
 
@@ -60,7 +60,6 @@ After the controllers are tuned, test the paths used in competition and adjust t
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Robot drives the wrong direction or spirals | Coordinate frame error | Check the [coordinate frames](/lib/alliance-flip/#coordinate-frames). Do not change gains. |
 | Robot slows down far from the end and creeps in | Translation P too low | Increase translation P. |
 | Robot overshoots the end and drives back | Translation P too high, acceleration too low to slow down in time, or a noisy pose | Reduce translation P. Compare commanded and measured speed. |
 | Heading lags behind the target | Rotation P too low, or rotation velocity and acceleration limits | Increase rotation P. Check the rotation constraints. |
@@ -68,8 +67,8 @@ After the controllers are tuned, test the paths used in competition and adjust t
 | Robot weaves across the path | Cross-track P too high | Reduce cross-track P. |
 | Robot drifts off long segments | Cross-track P too low, or odometry drift | Increase cross-track P. Check the pose against the field. |
 | Robot circles an intermediate target | Handoff radius too small for the approach speed | Increase the [handoff radius](/web/editing-paths/#handoffs), lower the maximum velocity before the target, or use the **Progress** handoff mode. |
-| Command does not finish | End tolerances smaller than pose noise | Check `finishedTranslationAtSetpoint` and `finishedRotationAtSetpoint`. Increase the end tolerances. |
-| Odometry drifts during autonomous | Wheel slip | Lower the maximum acceleration. |
+
+For wrong-direction driving, paths that do not finish, and other problems that are not gain-related, see [Troubleshooting](/troubleshooting/).
 
 :::note
 A path finishes when the robot is within the end translation and rotation tolerances. It does not wait for the robot's velocity to reach zero. Test endpoints at full speed.

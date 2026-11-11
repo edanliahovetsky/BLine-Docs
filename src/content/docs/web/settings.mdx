@@ -15,7 +15,7 @@ Only the **Path Defaults** values are written to `config.json` and read by BLine
 
 | Setting | Unit | Default | Meaning |
 | --- | --- | --- | --- |
-| **Drive type** | — | **Swerve / Mecanum** | **Swerve / Mecanum** or **Tank**. Tank paths ignore intermediate rotation targets and add driving-direction buttons beside playback. |
+| **Drive type** | — | **Swerve / Mecanum** | **Swerve / Mecanum** or **Tank**. Tank paths use only the final waypoint's heading and add driving-direction buttons beside playback. |
 | **Robot Length (m)** | m | `0.8` | Outside bumper length, used for the robot footprint in the preview. Does not change path coordinates. |
 | **Robot Width (m)** | m | `0.8` | Outside bumper width, used for the robot footprint in the preview. |
 | **Legacy appearance** | — | Off | Uses the robot heading marker style from earlier BLine versions. |
@@ -38,7 +38,7 @@ Path defaults apply wherever a path has no constraint of its own. They also limi
 | --- | --- | --- | --- |
 | **Default Max Velocity (m/s)** | m/s | `4.5` | Maximum translational speed. |
 | **Default Max Accel (m/s2)** | m/s² | `12` | Maximum translational acceleration. |
-| **Default Handoff Distance (m)** | m | `0.45` | Handoff distance for intermediate translation elements without their own value. |
+| **Default Handoff Distance (m)** | m | `0.45` | Handoff radius for intermediate translation elements without their own value. |
 | **Default Handoff Mode** | — | `radius` | `radius` or `progress`. See [Handoffs](/web/editing-paths/#handoffs). |
 | **Default Max Rot Vel (deg/s)** | deg/s | `720` | Maximum rotational speed. |
 | **Default Max Rot Accel (deg/s2)** | deg/s² | `1500` | Maximum rotational acceleration. |

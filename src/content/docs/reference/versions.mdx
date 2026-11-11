@@ -29,21 +29,14 @@ Both vendor files resolve `com.github.edanliahovetsky:BLine-Lib` from JitPack. S
 
 ## Changes in 2027
 
-The 2027 beta changes the library API. See [Migrating from 2026](/getting-started/migrating-from-2026/) for the steps.
+API changes to the package, command frameworks, builder, per-command options, handoff modes, and removed classes are listed in [Migrating from 2026](/getting-started/migrating-from-2026/). The 2027 beta also adds:
 
-- **Package.** The root package is `bline`, split into `bline.path`, `bline.commands`, `bline.following`, and `bline.field`. The 2026 package was `frc.robot.lib.BLine`.
-- **Command frameworks.** `FollowPath` uses Commands v3 and a `Mechanism`. `FollowPathV2` uses Commands v2 and a `Subsystem`. `BLineCommands` is now `BLineCommandsV2`.
-- **Builder.** The builder constructor takes a `DriveType` and a pose reset callback, and uses WPILib's `ChassisVelocities`.
 - **Tank drive.** `DriveType.TANK` supports differential drivetrains. Tank paths can be driven forward or backward.
-- **Per-command options.** `withPoseReset()` and `withShouldMirror(...)` are set on each command, not on the builder.
-- **Handoff modes.** Each path, translation target, or project can use `radius` or `progress` handoffs. This replaces the builder's `withTRatioBasedTranslationHandoffs(...)`.
 - **Current-pose starts.** A path with one destination, or one that begins with a rotation target or event trigger, starts at the robot's measured pose.
 - **Rolling ends.** A positive minimum velocity at the final translation target ends the path without stopping.
 - **Events.** Reached events are dispatched by the command scheduler, normally on the next cycle, instead of inside the path command.
-- **Controllers.** The translation, rotation, and cross-track controllers are reset each time a path starts.
 - **Constraint presets.** `PathConstraints.inRange(...)` and `PathConstraints.combine(...)` build ranged constraints in Java.
 - **Telemetry.** `withTelemetry(table)` sends path telemetry to a WPILib `TelemetryTable`.
-- **Removed and renamed.** `JsonUtils` is removed; load and edit paths with `Path`. `ChassisRateLimiter` is now `HolonomicRateLimiter`.
 
 :::note
 Releases up to `v2027.0.0-beta.2` used the `frc.robot.lib.BLine` package. With an `OpModeRobot`, that package caused a `NoClassDefFoundError` for the unused command framework at startup. Update to beta.3 and replace `frc.robot.lib.BLine.` with `bline.` in imports.
