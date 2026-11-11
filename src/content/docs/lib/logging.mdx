@@ -5,7 +5,7 @@ description: Log path-following data for AdvantageScope and Field2d.
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-BLine-Lib publishes follower data while a path command runs. Every key begins with `FollowPath/`. The data can be sent to a WPILib `TelemetryTable`, to logging callbacks such as AdvantageKit's `Logger`, or to both. Nothing is logged until one of them is set up.
+BLine Lib publishes follower data while a path command runs. Every key begins with `FollowPath/`. The data can be sent to a WPILib `TelemetryTable`, to logging callbacks such as AdvantageKit's `Logger`, or to both. Nothing is logged until one of them is set up.
 
 ## WPILib Telemetry
 
@@ -59,7 +59,7 @@ FollowPathV2.setTranslationListLoggingConsumer(p -> Logger.recordOutput(p.getFir
 
 Pass `null` to a setter to turn that callback off.
 
-BLine-Lib does not log the robot's measured velocity or heading. Log them from the drivetrain so they can be plotted next to the BLine keys.
+BLine Lib does not log the robot's measured velocity or heading. Log them from the drivetrain so they can be plotted next to the BLine keys.
 
 ## Useful Keys
 

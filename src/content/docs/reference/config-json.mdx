@@ -3,7 +3,7 @@ title: Config JSON
 description: Every field of config.json, with its unit and default.
 ---
 
-`config.json` is the file that holds a project's default path constraints. BLine Web v1.0.0 writes it to `autos/config.json` when a project is exported. BLine-Lib reads it each time a path is loaded and uses its values for any setting that a path file does not set.
+`config.json` is the file that holds a project's default path constraints. BLine Web v1.0.0 writes it to `autos/config.json` when a project is exported. BLine Lib reads it each time a path is loaded and uses its values for any setting that a path file does not set.
 
 The values are edited in BLine Web under **File → Settings → Path Defaults**.
 
@@ -22,15 +22,15 @@ All fields are inside a `kinematic_constraints` object.
 | `default_end_translation_tolerance_meters` | number | m | `0.03` | Position tolerance at the end of a path. **End Translation Tolerance (m)**. |
 | `default_end_rotation_tolerance_deg` | number | deg | `2` | Heading tolerance at the end of a path. **End Rotation Tolerance (deg)**. |
 
-The Default column lists the values in a new BLine Web project. BLine Web omits `default_handoff_mode` until it is set; BLine-Lib then uses `"radius"`.
+The Default column lists the values in a new BLine Web project. BLine Web omits `default_handoff_mode` until it is set; BLine Lib then uses `"radius"`.
 
 Velocity, acceleration, and tolerance values must be finite and positive. The handoff radius must be 0 or greater. An invalid value stops a path from running; the path command logs a warning that starts with `FollowPath:` and ends.
 
 ## Missing Fields
 
-If a field is missing, BLine-Lib prints a message and uses a fallback value. The fallbacks match the BLine Web defaults except for two fields:
+If a field is missing, BLine Lib prints a message and uses a fallback value. The fallbacks match the BLine Web defaults except for two fields:
 
-| Key | BLine-Lib fallback |
+| Key | BLine Lib fallback |
 | --- | --- |
 | `default_max_acceleration_meters_per_sec2` | `7.0` |
 | `default_intermediate_handoff_radius_meters` | `0.2` |
@@ -60,7 +60,7 @@ The values from `config.json` are shared by every path in the robot program. Loa
 
 ## project.json
 
-An exported autos folder also contains `project.json`. It stores editor data such as path names, groups, linked elements, robot size, and event keys. BLine-Lib does not read it. Keep it with the autos folder so BLine Web can reopen the project.
+An exported autos folder also contains `project.json`. It stores editor data such as path names, groups, linked elements, robot size, and event keys. BLine Lib does not read it. Keep it with the autos folder so BLine Web can reopen the project.
 
 ## Related
 

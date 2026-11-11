@@ -6,7 +6,7 @@ description: "Projects, the autos folder, saving, and moving paths to a robot pr
 import { FileTree } from '@astrojs/starlight/components';
 import Lesson from '../../../components/Lesson.astro';
 
-In BLine Web, a project holds the paths, Path Groups, linked elements, and settings for one robot. A project is stored as an **autos folder**. The robot project keeps this folder at `src/main/deploy/autos`, where BLine-Lib loads it.
+In BLine Web, a project holds the paths, Path Groups, linked elements, and settings for one robot. A project is stored as an **autos folder**. The robot project keeps this folder at `src/main/deploy/autos`, where BLine Lib loads it.
 
 <Lesson id="import-export" title="Importing and Exporting" min={3} />
 
@@ -14,7 +14,7 @@ In BLine Web, a project holds the paths, Path Groups, linked elements, and setti
 
 <FileTree>
 - src/main/deploy/autos/
-  - config.json project defaults read by BLine-Lib
+  - config.json project defaults read by BLine Lib
   - project.json path names, Path Groups, linked elements, and editor settings
   - paths/
     - first-path.json
@@ -23,11 +23,11 @@ In BLine Web, a project holds the paths, Path Groups, linked elements, and setti
 
 | File | Read by | Contents |
 | --- | --- | --- |
-| `config.json` | BLine-Lib and BLine Web | The values from **File → Settings → Path Defaults**. See [Config JSON](/reference/config-json/). |
-| `paths/*.json` | BLine-Lib and BLine Web | One file per path. `new Path("first-path")` loads `paths/first-path.json`. See [Path JSON](/reference/path-json/). |
+| `config.json` | BLine Lib and BLine Web | The values from **File → Settings → Path Defaults**. See [Config JSON](/reference/config-json/). |
+| `paths/*.json` | BLine Lib and BLine Web | One file per path. `new Path("first-path")` loads `paths/first-path.json`. See [Path JSON](/reference/path-json/). |
 | `project.json` | BLine Web | Path display names, Path Groups, linked elements, Lib Keys, and editor-only settings. |
 
-Copy the whole folder when moving a project between computers. BLine-Lib ignores `project.json`, but BLine Web needs it to restore names, Path Groups, and linked elements.
+Copy the whole folder when moving a project between computers. BLine Lib ignores `project.json`, but BLine Web needs it to restore names, Path Groups, and linked elements.
 
 ## Paths
 

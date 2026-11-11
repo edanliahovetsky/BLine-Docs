@@ -1,17 +1,17 @@
 ---
 title: How BLine Works
-description: How BLine-Lib follows a path on every robot loop.
+description: How BLine Lib follows a path on every robot loop.
 ---
 
 import Replay from '../../../components/Replay.astro';
 
-BLine-Lib follows a path by driving toward one target at a time. On every robot loop, it reads the robot's measured pose, compares it with the active target, and requests a robot-relative velocity from the drivetrain. Following is not time-based. If the robot is pushed off the path, it continues toward the active target from its new position.
+BLine Lib follows a path by driving toward one target at a time. On every robot loop, it reads the robot's measured pose, compares it with the active target, and requests a robot-relative velocity from the drivetrain. Following is not time-based. If the robot is pushed off the path, it continues toward the active target from its new position.
 
 The figures on this page replay the BLine Web preview of the same practice path.
 
 ## Controllers
 
-BLine-Lib uses three PID controllers:
+BLine Lib uses three PID controllers:
 
 - **Translation** converts the distance remaining along the path into speed.
 - **Rotation** converts heading error into angular velocity.

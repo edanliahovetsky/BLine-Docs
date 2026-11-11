@@ -30,7 +30,7 @@ This page maps PathPlanner concepts to their BLine equivalents for teams that ha
 
 PathPlanner paths are Bézier splines shaped by anchor and control points. BLine paths are polylines: straight segments between translation targets and waypoints. The robot passes through intermediate targets without stopping; see [Handoffs](/web/editing-paths/#handoffs).
 
-BLine-Lib does not generate a trajectory. On each loop, it commands a velocity toward the current target, limited by the path's velocity and acceleration constraints. See [How BLine Works](/getting-started/how-bline-works/).
+BLine Lib does not generate a trajectory. On each loop, it commands a velocity toward the current target, limited by the path's velocity and acceleration constraints. See [How BLine Works](/getting-started/how-bline-works/).
 
 ### Constraints
 
@@ -42,7 +42,7 @@ BLine does not use robot mass, moment of inertia, or module configuration. Set *
 
 BLine has no auto files. An autonomous routine is a Java command that runs path commands in sequence with other commands. Event triggers are registered in robot code, and the Lib Key in each path must match a registered key. See [Build an Auto](/lib/build-an-auto/).
 
-Event commands are scheduled independently of the path command. When a path ends, BLine-Lib does not cancel the event commands it started. See [Event Triggers](/lib/event-triggers/#ending-event-commands).
+Event commands are scheduled independently of the path command. When a path ends, BLine Lib does not cancel the event commands it started. See [Event Triggers](/lib/event-triggers/#ending-event-commands).
 
 ## Next Steps
 

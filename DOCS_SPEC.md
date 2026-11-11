@@ -134,7 +134,7 @@ The primary homepage overview is a deliberate duration-only exception: it may us
 
 Use the relevant source before changing docs:
 
-- **BLine-Lib:** public Java API, path loading, constraints, defaults, logging, event triggers, flip/mirror, module orientation, robot behavior.
+- **BLine Lib:** public Java API, path loading, constraints, defaults, logging, event triggers, flip/mirror, module orientation, robot behavior.
 - **BLine-Web:** current editor workflows, import/export, simulation, visible terminology, settings, downloads, and generated files.
 - **BLine-GUI:** legacy context only unless explicitly maintaining legacy docs.
 - **BLine-Docs:** public documentation structure, navigation, examples, and current claims.

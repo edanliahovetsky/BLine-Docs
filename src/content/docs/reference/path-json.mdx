@@ -3,9 +3,9 @@ title: Path JSON
 description: Every field of a BLine path file, with its type, unit, and default.
 ---
 
-A path file is a JSON file that describes one path: its ordered elements, its constraints, and its handoff and tank settings. BLine Web v1.0.0 writes one file per path to `autos/paths/<name>.json` when a project is exported. BLine-Lib loads it with `new Path("<name>")`.
+A path file is a JSON file that describes one path: its ordered elements, its constraints, and its handoff and tank settings. BLine Web v1.0.0 writes one file per path to `autos/paths/<name>.json` when a project is exported. BLine Lib loads it with `new Path("<name>")`.
 
-The fields below are the ones BLine Web writes and BLine-Lib v2027.0.0-beta.3 reads. Coordinates are in blue alliance field coordinates. See [Alliance Flip and Mirror](/lib/alliance-flip/).
+The fields below are the ones BLine Web writes and BLine Lib v2027.0.0-beta.3 reads. Coordinates are in blue alliance field coordinates. See [Alliance Flip and Mirror](/lib/alliance-flip/).
 
 ## Top Level
 
@@ -90,13 +90,13 @@ Ordinals are zero-based and count only some elements:
 - **Translation ordinals** (`*_meters_per_sec*` keys) count waypoints and translation targets.
 - **Rotation ordinals** (`*_deg_per_sec*` keys) count waypoints and rotation targets.
 
-Event triggers have no ordinal. If ranges overlap, the first matching entry in the array is used. An ordinal that no entry covers uses the project default. If a minimum is greater than the maximum at the same ordinal, BLine-Lib logs a warning, uses the project default maximum, and ignores the minimum.
+Event triggers have no ordinal. If ranges overlap, the first matching entry in the array is used. An ordinal that no entry covers uses the project default. If a minimum is greater than the maximum at the same ordinal, BLine Lib logs a warning, uses the project default maximum, and ignores the minimum.
 
 A positive `min_velocity_meters_per_sec` on the final translation ordinal makes the path end without stopping. See [Library Details](/reference/library/#path-end).
 
 ## Editor Keys
 
-BLine Web also writes these keys to record how a value was created. BLine-Lib ignores them.
+BLine Web also writes these keys to record how a value was created. BLine Lib ignores them.
 
 | Key | Location | Meaning |
 | --- | --- | --- |
@@ -154,10 +154,10 @@ A path that drives 1 meter in +X at 0.5 m/s and runs the `arrived` event at the 
 
 ## Load Errors
 
-BLine-Lib throws an `IllegalArgumentException` when a file cannot be read or a present field has the wrong type. The message names the file and the element or field, for example `first-path.json: element 2.lib_key must be a string`. Elements are numbered from 1 in these messages. Loading a path also reads `config.json` from the same folder; a missing `config.json` fails the load.
+BLine Lib throws an `IllegalArgumentException` when a file cannot be read or a present field has the wrong type. The message names the file and the element or field, for example `first-path.json: element 2.lib_key must be a string`. Elements are numbered from 1 in these messages. Loading a path also reads `config.json` from the same folder; a missing `config.json` fails the load.
 
 ## Related
 
 - [Config JSON](/reference/config-json/): project defaults.
 - [Constraints](/web/constraints/): editing constraints in BLine Web.
-- [Library Details](/reference/library/): how BLine-Lib follows these fields.
+- [Library Details](/reference/library/): how BLine Lib follows these fields.

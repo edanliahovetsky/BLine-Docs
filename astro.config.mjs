@@ -42,7 +42,7 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/bline.css'],
       social: [
-        { icon: 'github', label: 'BLine-Lib on GitHub', href: 'https://github.com/edanliahovetsky/BLine-Lib' },
+        { icon: 'github', label: 'BLine Lib on GitHub', href: 'https://github.com/edanliahovetsky/BLine-Lib' },
         { icon: 'discourse', label: 'Chief Delphi', href: 'https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778' },
       ],
       head: [
@@ -77,7 +77,7 @@ export default defineConfig({
           ],
         },
         {
-          label: 'BLine-Lib',
+          label: 'BLine Lib',
           items: [
             { label: 'Getting Started', slug: 'lib/getting-started' },
             { label: 'Follow a Path', slug: 'lib/follow-a-path' },

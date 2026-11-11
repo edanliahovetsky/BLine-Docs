@@ -1,13 +1,13 @@
 ---
 title: Library Details
-description: How BLine-Lib starts a path, resolves handoffs, dispatches events, and ends a path.
+description: How BLine Lib starts a path, resolves handoffs, dispatches events, and ends a path.
 ---
 
-This page describes the run-time behavior of BLine-Lib v2027.0.0-beta.3 in detail. The behavior is the same for `FollowPath` (Commands v3) and `FollowPathV2` (Commands v2).
+This page describes the run-time behavior of BLine Lib v2027.0.0-beta.3 in detail. The behavior is the same for `FollowPath` (Commands v3) and `FollowPathV2` (Commands v2).
 
 ## Command Start
 
-Each time a path command starts, BLine-Lib prepares a new run from the current state of its `Path`:
+Each time a path command starts, BLine Lib prepares a new run from the current state of its `Path`:
 
 1. Validates the path and copies it. Edits to the `Path` object after this point affect the next run, not the active one. Path files are not reread.
 2. Reads the flip and mirror suppliers once and applies them to the copy.

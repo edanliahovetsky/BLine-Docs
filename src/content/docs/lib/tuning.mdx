@@ -16,9 +16,9 @@ Tuning sets the gains of the three `PIDController` instances passed to the build
 | Rotation | Heading error to the target heading, in radians | Angular velocity, in rad/s |
 | Cross-track | Sideways distance from the active segment, in meters | Sideways correction toward the segment, in m/s |
 
-The translation output is clamped to the active maximum velocity. BLine-Lib then adds the cross-track correction and applies the velocity and acceleration constraints to the combined request before sending it to the drivetrain. Because the constraints are applied after the controllers, the same gains respond differently under different constraints.
+The translation output is clamped to the active maximum velocity. BLine Lib then adds the cross-track correction and applies the velocity and acceleration constraints to the combined request before sending it to the drivetrain. Because the constraints are applied after the controllers, the same gains respond differently under different constraints.
 
-BLine-Lib enables continuous input on the rotation controller and resets all three controllers each time a path command starts. Gains, integral settings, and the controller period are not changed. BLine-Lib sets each controller's tolerance from the path's end tolerances.
+BLine Lib enables continuous input on the rotation controller and resets all three controllers each time a path command starts. Gains, integral settings, and the controller period are not changed. BLine Lib sets each controller's tolerance from the path's end tolerances.
 
 ## Before Tuning
 
