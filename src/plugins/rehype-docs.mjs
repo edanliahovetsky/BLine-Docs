@@ -21,12 +21,22 @@ export default function rehypeDocs() {
         node.properties = { ...node.properties, className: [...(node.properties?.className || []), 'bl-table'] };
         const rows = kids(node, 'tbody').flatMap((body) => kids(body, 'tr')).map((tr) => kids(tr, 'td'));
         // Columns whose values are all short (and not the last column) never wrap on wide screens.
-        const short = labels.map((_, i) => i < labels.length - 1 && rows.every((cells) => !cells[i] || text(cells[i]).trim().length <= 18));
+        const short = labels.map((_, i) => i < labels.length - 1 && rows.every((cells) => !cells[i] || text(cells[i]).trim().length <= 14));
         for (const cells of rows)
           cells.forEach((td, i) => {
             const cls = short[i] ? [...(td.properties?.className || []), 'nw-col'] : td.properties?.className;
             td.properties = { ...td.properties, dataLabel: labels[i] || '', ...(cls ? { className: cls } : {}) };
           });
+      }
+      if (node.tagName === 'td') {
+        // Allow long identifiers in table code to break after "_" and "." instead of overflowing.
+        walk(node, null, (n) => {
+          if (n.type !== 'element' || n.tagName !== 'code') return;
+          n.children = (n.children || []).flatMap((c) => {
+            if (c.type !== 'text' || c.value.length <= 14) return [c];
+            return c.value.split(/(?<=[_.])/).flatMap((part, i) => (i ? [{ type: 'element', tagName: 'wbr', properties: {}, children: [] }, { type: 'text', value: part }] : [{ type: 'text', value: part }]));
+          });
+        });
       }
       if (node.tagName === 'code' && parent && parent.tagName !== 'pre' && text(node).length <= 34) {
         node.properties = { ...node.properties, className: [...(node.properties?.className || []), 'nw'] };

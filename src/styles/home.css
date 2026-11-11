@@ -110,7 +110,7 @@
 .bl-quote figcaption b { color: var(--bl-orange) !important; }
 .bl-teamspage h2 { margin-top: 3rem; font-size: var(--sl-text-h2); color: var(--sl-color-white); }
 .bl-sub { margin: 0.3rem 0 0 !important; color: var(--bl-muted); font-size: var(--sl-text-sm); }
-.bl-montage { position: relative; margin: 0; border-radius: 0.8rem; overflow: hidden; border: 1px solid var(--bl-line); background: #000; }
+.bl-montage { position: relative; margin: 0; border-radius: 0.8rem; overflow: hidden; border: 1px solid var(--bl-line); background: var(--sl-color-gray-6); }
 .bl-montage video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .bl-montage figcaption {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.6rem 0.9rem; background: var(--sl-color-gray-6);

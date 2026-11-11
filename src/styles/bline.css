@@ -132,9 +132,7 @@
 
 /* Tables: full grid when the content column is wide; stacked label/value rows when it is narrow. */
 .sl-markdown-content { container-type: inline-size; }
-.sl-markdown-content :is(td, th) { min-width: 4.5rem; }
-.sl-markdown-content :is(td, th):last-child { min-width: 14rem; }
-.sl-markdown-content td code { white-space: nowrap; }
+.sl-markdown-content td code { white-space: normal !important; overflow-wrap: normal; }
 @container (max-width: 32rem) {
   .sl-markdown-content table.bl-table { display: block; border: 0; }
   .sl-markdown-content table.bl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -159,7 +157,7 @@
 .sl-markdown-content h2 + h3 { margin-top: 1.5rem; }
 
 /* Focus rings and search accent use the site accent. */
-[role='tab']:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -5px; border-radius: 0.5rem; }
+[role='tab']:focus-visible { outline: none; background: var(--sl-color-accent-low); color: var(--sl-color-white) !important; border-radius: 0.375rem 0.375rem 0 0; }
 .bl-lesson:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
 site-search { --pagefind-ui-primary: var(--sl-color-accent); }
 #starlight__search input:focus, .pagefind-ui__search-input:focus { outline-color: var(--sl-color-accent) !important; border-color: var(--sl-color-accent) !important; box-shadow: none !important; }
@@ -228,7 +226,7 @@ h1#_top { font-size: clamp(1.9rem, 3vw, 2.3rem) !important; font-weight: 600; le
 .sl-markdown-content a:not(.not-content a, .not-content):hover { text-decoration-color: var(--sl-color-white); }
 
 /* Previous / next: small label, title, chevron; no boxes. */
-.pagination-links { gap: 2rem !important; margin-top: 3rem; }
+.pagination-links { gap: 2rem !important; margin-top: 1rem; }
 .pagination-links a {
   border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important;
   color: var(--sl-color-gray-3) !important; font-size: var(--sl-text-sm) !important; align-items: flex-end !important;
@@ -260,7 +258,6 @@ mobile-starlight-toc nav { background: var(--sl-color-black) !important; border-
 
 /* Tables: first column hugs its content so descriptions get the width. */
 @container (min-width: 32.01rem) { .sl-markdown-content table { display: table; width: 100%; } }
-.sl-markdown-content table :is(td, th):first-child { width: 1%; white-space: nowrap; }
 @container (max-width: 32rem) { .sl-markdown-content table.bl-table td:first-child { width: auto; white-space: normal; } }
 /* Sidebar items line up with the search box. */
 @media (min-width: 50rem) { .sidebar-content { padding-inline: var(--sl-nav-pad-x) !important; } }
