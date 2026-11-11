@@ -1,8 +1,110 @@
 ---
 title: "Path Groups and Linking"
-description: "Organize paths and share elements between them."
+description: "Organize paths, share elements between paths, and start paths from the robot's current pose."
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Steps } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="Path Groups, linked elements, path linking, and current-pose starts." />
+In BLine Web, a **Path Group** is a named set of paths in a project, such as the paths of one autonomous routine. Path Groups are used to organize paths and to preview them together on the canvas. A path can belong to more than one Path Group.
+
+Path Groups are saved in `project.json` and are not read by robot code. Robot code decides which paths run and in what order. See [Build an Auto](/lib/build-an-auto/).
+
+<Lesson id="path-management" title="Path Management" min={4} />
+
+## Create a Path Group
+
+<Steps>
+
+1. Open the **Project Navigator** with the button at the left end of the toolbar.
+
+2. Click **+** beside **Path Groups** and enter a name.
+
+3. Select the new group, then click the connection point beside each path to add to it. Click a connection point again to remove the path from the group. Removing a path from a group does not delete the path.
+
+</Steps>
+
+Selecting a Path Group previews its paths on the canvas. The active path is drawn normally and the other paths in the group are drawn faintly. Click a faint path on the canvas to switch to it. The eye button in the canvas view controls shows or hides the faint paths.
+
+In the **Project Navigator**, single-click a path or group to preview it and double-click its name to rename it. The actions menu beside each row contains **Rename**, **Duplicate**, and **Delete**. Several groups can be deleted at once with **Edit → Delete Path Groups...**.
+
+## Linked Elements
+
+A **linked element** is a named position shared by elements in one or more paths. Moving a linked element in one path moves it in every path that uses it.
+
+- A linked waypoint shares position and heading.
+- A linked translation shares position only.
+
+Each path keeps its own handoff radii, constraints, and **Profiled Rotation** settings. Exported path files contain the current position and heading of each linked element.
+
+### Link an Element
+
+<Steps>
+
+1. Select a waypoint or translation target in the **Elements** tab.
+
+2. Click **Link element** (the link icon beside the element type).
+
+3. Choose **New Linked Waypoint...** or **New Linked Translation...**, enter a name, and click **Create & Link**.
+
+    To use an existing linked element instead, choose **Choose Existing...**, select the element, and click **Link Selected**.
+
+</Steps>
+
+A translation target can only be linked to a linked translation. A waypoint can be linked to either kind; when linked to a linked translation, it shares only position.
+
+To remove a link from one element, open the link menu and choose **Unlink Element**. The element keeps its current position.
+
+<Lesson id="linked-elements" title="Advanced — Linked Elements" min={4} />
+
+### Manage Linked Elements
+
+**Edit → Linked Elements...** lists every linked element in the project. From this dialog, linked elements can be created, renamed, moved, and deleted:
+
+| Field | Meaning |
+| --- | --- |
+| **Name** | The name shown in link menus. |
+| **Type** | **Translation** or **Waypoint**. |
+| **X (m)**, **Y (m)** | The position in field coordinates. |
+| **Heading (deg)** | The heading. Waypoints only. |
+| **Locked** | Prevents the element from being dragged on the canvas. |
+
+## Path Linking
+
+Path linking connects the end of one path to the start of the next, so the robot can run them back to back.
+
+<Steps>
+
+1. Link the final waypoint of the first path and the start waypoint of the second path to the same linked waypoint.
+
+2. To keep the robot moving through the transition, add a **Min Velocity** constraint on the final ordinal of the first path. The value is the speed the robot carries into the second path. See [Minimum Velocity](/web/constraints/#minimum-velocity).
+
+3. In robot code, run the second path immediately after the first.
+
+</Steps>
+
+The preview plays one path at a time.
+
+<Lesson id="path-linking" title="Advanced — Path Linking" min={4} />
+
+## Current-Pose Starts
+
+A path without an authored start begins from the robot's pose when the path command starts. A path has no authored start when it has only one element, or when its first element is a rotation target or event trigger.
+
+BLine Web shows a grey ghost waypoint at the start of such a path. The ghost is used only for the preview and for generated constraints:
+
+- Drag the ghost to move it, and drag its front edge to rotate it. Arrow keys move it when it is selected.
+- The ghost is saved in the project's editor metadata. It cannot be linked and is not exported as a path element.
+
+The last element must still be a waypoint or translation target.
+
+:::caution
+Requesting a pose reset on a path without an authored start reports a warning and skips the reset. Test the path from the starting positions the robot will actually use.
+:::
+
+<Lesson id="current-pose-start" title="Advanced — Current-pose Starts" min={3} />
+
+## Related
+
+- [Projects and Files](/web/projects/): where Path Groups and linked elements are saved.
+- [Build an Auto](/lib/build-an-auto/): sequence paths in robot code.

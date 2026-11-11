@@ -1,8 +1,91 @@
 ---
 title: "Constraints"
-description: "Set velocity, acceleration, and tolerance limits for a path."
+description: "Set velocity, acceleration, and end tolerance limits for a path."
 ---
 
-import Draft from '../../../components/Draft.astro';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="path defaults, ranged constraints and ordinals, Generate constraints, Auto and Manual values, and minimum velocity." />
+In BLine, constraints limit how fast the robot drives and turns along a path, and how close it must get to the final element. Constraints are edited in the **Constraints** tab of the sidebar.
+
+<Lesson id="path-tuning" title="Path Tuning" min={6} />
+
+## Path Defaults
+
+Every path starts with the project defaults set in **File → Settings → Path Defaults**. These values are written to `config.json` and apply to every part of every path that has no constraint of its own. See [Settings](/web/settings/#path-defaults) for each default value.
+
+A constraint added to a path replaces the project default only for the part of the path it covers.
+
+## Add a Constraint
+
+Click **Add constraint** (the **+** button at the bottom of the **Constraints** tab) and choose a limit:
+
+| Group | Constraint | Unit | Applies to |
+| --- | --- | --- | --- |
+| Translation | **Max Velocity** | m/s | A range of the path |
+| Translation | **Max Acceleration** | m/s² | A range of the path |
+| Translation | **Min Velocity** | m/s | A range of the path |
+| Rotation | **Max Rot Velocity** | deg/s | A range of the path |
+| Rotation | **Max Rot Acceleration** | deg/s² | A range of the path |
+| Rotation | **Min Rot Velocity** | deg/s | A range of the path |
+| Terminal | **End Translation Tolerance** | m | The final element |
+| Terminal | **End Rotation Tolerance** | deg | The final element |
+
+A new constraint starts at the project default for that limit. **Min Velocity** starts at 0.5 m/s and **Min Rot Velocity** starts at 45 deg/s, because they have no project default.
+
+The terminal tolerances replace the project end tolerances for this path. See [How BLine Works](/getting-started/how-bline-works/#ending-a-path) for how a path ends.
+
+## Ranged Constraints
+
+A **ranged constraint** applies a value to a range of **ordinals**. Each ordinal is one element of the path, counted in order:
+
+- Translation constraints count waypoints and translation targets.
+- Rotation constraints count waypoints and rotation targets.
+
+Each card in the **Constraints** tab shows one cell per ordinal. A translation cell applies while the robot drives toward that element, so the first cell applies while the robot drives toward the start of the path. Ordinals not covered by a ranged constraint use the project default.
+
+- Click a cell to select its range and highlight that part of the path on the canvas.
+- Drag a range to move or resize it.
+- Double-click an uncovered part of a card to add a range there.
+- Press `Delete` or `Backspace` to remove the selected range.
+
+In path files, ordinals start at `0`. See [Path JSON](/reference/path-json/).
+
+## Generate Constraints
+
+**Generate** suggests a handoff radius for each intermediate translation element and **Max Velocity** caps for the path. Generated values stay within the path's velocity and acceleration limits. Use them as a starting point, then check the path in the preview and on the robot.
+
+The **Max Velocity** card contains the **Generate** button, a **Clear generated constraints** button, and a status:
+
+| Status | Meaning |
+| --- | --- |
+| **Up to date** | Generated constraints match the current path and generator settings. |
+| **Path changed** | The path or generator settings changed after the constraints were generated. |
+| **Not generated** | No generated velocity constraints are applied. |
+
+When **Keep in sync** is enabled in **File → Settings → Generator**, BLine Web regenerates automatically after each change. With it disabled, click **Generate** or run **Generate constraints** from the command palette.
+
+<Lesson id="settings-generator" title="Generator" min={2} />
+
+### Auto and Manual Values
+
+Each handoff radius and each **Max Velocity** range is either **Auto** or **Manual**:
+
+- **Auto**: set by **Generate**. Generating again replaces the value.
+- **Manual**: set by hand. **Generate** does not change it.
+
+Select a velocity cell or a handoff radius chip beside it, then choose **Auto** or **Manual**. A selected handoff radius also shows its distance and its handoff mode, **Radius** or **Progress**. The handoff mode is independent of Auto and Manual. The final element has no handoff radius; the path ends by end tolerance instead.
+
+If every value is Manual, **Generate** is disabled. Set a value to Auto to enable it.
+
+## Minimum Velocity
+
+**Min Velocity** and **Min Rot Velocity** set a minimum commanded speed over a range. A typical use is the end of a path that leads directly into another path: a minimum velocity near the final element keeps the robot from slowing to a stop before the next path starts. See [Path Groups and Linking](/web/path-groups/#path-linking).
+
+:::caution
+Minimum constraints are an advanced tuning feature and are not recommended for most paths. A minimum above the matching maximum is ignored: BLine uses the global default and disables the minimum.
+:::
+
+## Related
+
+- [Editing Paths](/web/editing-paths/#handoffs): handoff radii and handoff modes.
+- [Tuning](/lib/tuning/): tune the controllers before raising limits.

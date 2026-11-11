@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"bline.commands"},{"l":"bline.field"},{"l":"bline.following"},{"l":"bline.path"}];updateSearchResults();

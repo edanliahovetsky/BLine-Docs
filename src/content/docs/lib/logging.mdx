@@ -1,8 +1,140 @@
 ---
-title: "Logging"
-description: "Log path-following data for AdvantageScope and Field2d."
+title: Logging
+description: Log path-following data for AdvantageScope and Field2d.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-<Draft covers="telemetry setup, the most useful keys, and drawing paths on a Field2d." />
+BLine-Lib publishes follower data while a path command runs. Every key begins with `FollowPath/`. The data can be sent to a WPILib `TelemetryTable`, to logging callbacks such as AdvantageKit's `Logger`, or to both. Nothing is logged until one of them is set up.
+
+## WPILib Telemetry
+
+Call `withTelemetry()` on the builder before building commands. Commands built afterward log to the table.
+
+```java
+import org.wpilib.telemetry.Telemetry;
+
+paths.withTelemetry(Telemetry.getTable());
+```
+
+To log to a DataLog only, create the table with a DataLog backend:
+
+```java
+import org.wpilib.backend.DataLogTelemetryBackend;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.telemetry.TelemetryTable;
+
+var table = new TelemetryTable(new DataLogTelemetryBackend(DataLogManager.getLog(), ""));
+paths.withTelemetry(table);
+```
+
+Commands built before `withTelemetry()` is called do not log to the table.
+
+## Logging Callbacks
+
+The logging callbacks receive each key and value as a `Pair`. There is one callback for each value type. The callbacks are static and apply to every path command. Register them once during robot initialization.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import bline.commands.FollowPath;
+import org.littletonrobotics.junction.Logger;
+
+FollowPath.setDoubleLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPath.setBooleanLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPath.setPoseLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPath.setTranslationListLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+import bline.commands.FollowPathV2;
+import org.littletonrobotics.junction.Logger;
+
+FollowPathV2.setDoubleLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPathV2.setBooleanLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPathV2.setPoseLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+FollowPathV2.setTranslationListLoggingConsumer(p -> Logger.recordOutput(p.getFirst(), p.getSecond()));
+```
+</TabItem>
+</Tabs>
+
+Pass `null` to a setter to turn that callback off.
+
+BLine-Lib does not log the robot's measured velocity or heading. Log them from the drivetrain so they can be plotted next to the BLine keys.
+
+## Useful Keys
+
+### Translation
+
+| Key | Unit | Meaning |
+| --- | --- | --- |
+| `remainingPathDistanceMeters` | m | Distance from the robot to the end of the path, along the remaining segments. |
+| `rawTranslationControllerOutput` | m/s | Translation PID output before the maximum velocity clamp. |
+| `translationControllerOutput` | m/s | Translation request after the clamp, before cross-track correction and acceleration limits. |
+| `maxTranslationVelocityMetersPerSec` | m/s | Active maximum velocity. |
+| `translationElementIndex` | index | Active translation target. |
+
+### Rotation
+
+| Key | Unit | Meaning |
+| --- | --- | --- |
+| `targetRotationDeg` | deg | Current heading setpoint. |
+| `rotationErrorDeg` | deg | Error to the active rotation target. |
+| `rotationPidOutputRadPerSec` | rad/s | Rotation PID output. |
+| `outputOmegaRadPerSec` | rad/s | Angular velocity sent to the drivetrain. |
+| `rotationOverrideActive` | boolean | A [rotation override](/lib/rotation-overrides/) is active. |
+
+### Cross-Track and Geometry
+
+| Key | Unit | Meaning |
+| --- | --- | --- |
+| `crossTrackError` | m | Sideways distance from the active segment. Positive is left of the segment's direction. |
+| `crossTrackControllerOutput` | m/s | Cross-track correction. |
+| `closestPoint` | Pose2d | Closest point on the active segment. |
+| `pathTranslations` | Translation2d[] | Path translation targets, logged when the command starts. |
+| `robotTranslations` | Translation2d[] | Robot positions recorded during the run. |
+
+### Completion
+
+| Key | Meaning |
+| --- | --- |
+| `finished` | The command's finish condition is true. |
+| `finishedTranslationAtSetpoint` | The robot is within the end translation tolerance. |
+| `finishedRotationAtSetpoint` | The robot is within the end rotation tolerance. |
+| `translationHandoffOccurred` | The active translation target changed this loop. |
+
+In AdvantageScope, add `pathTranslations` and `robotTranslations` to a 2D field view to compare the path with the robot's actual route. See [Tuning](/lib/tuning/) for which keys to plot while tuning each controller.
+
+## Draw Paths on Field2d
+
+`BLineField.drawPath()` draws a path on a WPILib `Field2d`, for example to show the selected autonomous routine before the match.
+
+```java
+import bline.field.BLineField;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.telemetry.Telemetry;
+
+Field2d field = new Field2d();
+
+BLineField.drawPath(field, "Leave", leave);
+```
+
+Publish the field in periodic code:
+
+```java
+Telemetry.log("Field", field);
+```
+
+The named overload reuses one field object for each name, so drawing a different path under the same name replaces it. `drawPath(field, path)` generates a name for each `Path` object. The returned object name always ends in `Trajectory` so that Elastic draws it as a line.
+
+The path is drawn in its own coordinates. To show the red alliance version, draw a flipped copy:
+
+```java
+BLineField.drawPath(field, "Leave", leave.copy().setFlipped(true));
+```
+
+## Related
+
+- [Tuning](/lib/tuning/): which keys to plot for each controller.
+- [Library Details](/reference/library/): follower behavior in detail.

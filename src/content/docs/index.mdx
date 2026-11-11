@@ -1,50 +1,10 @@
 ---
-title: BLine Documentation
-description: Documentation for BLine Web and BLine-Lib, a path planning and following system for FRC robots.
+title: BLine
+description: BLine is a path planning and following system for FRC robots. Draw paths in BLine Web and follow them with BLine-Lib.
 template: splash
-hero:
-  title: BLine Documentation
-  tagline: Guides, lessons, and reference for BLine Web and BLine-Lib.
-  image:
-    html: '<div class="bl-canvas"><div data-replay="hero"></div></div>'
-  actions:
-    - text: Get Started
-      link: /getting-started/installation/
-      icon: right-arrow
-    - text: Open BLine Web
-      link: https://bline.run/
-      icon: external
-      variant: minimal
-      attrs:
-        target: _blank
+pagefind: false
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Home from '../../components/home/Home.astro';
 
-BLine is a path planning and following system for FRC robots, developed by Team 2638 Rebel Robotics. Paths are drawn in **BLine Web**, a browser and desktop editor, and followed on the robot by **BLine-Lib**, a Java vendor library.
-
-## Features
-
-<CardGrid>
-  <Card title="Point-to-point following">The robot drives toward each target from its measured pose. Following is not time-based, so the robot recovers from disturbances without replanning.</Card>
-  <Card title="Interactive lessons">17 lessons in BLine Web teach each feature inside a practice project.</Card>
-  <Card title="Path preview">Simulate a path in the editor before running it on the robot.</Card>
-  <Card title="Generated constraints">BLine Web suggests handoff radii and velocity limits for each path.</Card>
-  <Card title="Event triggers">Run commands at positions along a path.</Card>
-  <Card title="Alliance flipping">Draw paths once on the blue side. BLine-Lib flips them for the red alliance.</Card>
-  <Card title="Swerve, mecanum, and tank">One API for holonomic and differential drivetrains.</Card>
-  <Card title="Open source">Licensed under BSD-3-Clause, like WPILib.</Card>
-</CardGrid>
-
-## Usage
-
-<CardGrid>
-  <LinkCard title="BLine Web" description="Draw, preview, and export paths." href="/web/editing-paths/" />
-  <LinkCard title="BLine-Lib" description="Follow paths in robot code." href="/lib/getting-started/" />
-</CardGrid>
-
-## Adoption
-
-In the 2026 season, BLine was used by 50+ teams in 6 countries, including 24 teams at the World Championship.
-
-<p class="bl-small">This documentation covers BLine Web v1.0.0 and BLine-Lib 2027.0.0-beta.3 for WPILib 2027. For WPILib 2026, see the <a href="https://docs.bline.run/">2026 documentation</a>.</p>
+<Home />

@@ -1,8 +1,103 @@
 ---
 title: "Projects and Files"
-description: "Create projects and move paths to a robot project."
+description: "Projects, the autos folder, saving, and moving paths to a robot project."
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { FileTree } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="projects, the autos folder, browser and desktop saving, import and export, and offline use." />
+In BLine Web, a project holds the paths, Path Groups, linked elements, and settings for one robot. A project is stored as an **autos folder**. The robot project keeps this folder at `src/main/deploy/autos`, where BLine-Lib loads it.
+
+<Lesson id="import-export" title="Importing and Exporting" min={3} />
+
+## The Autos Folder
+
+<FileTree>
+- src/main/deploy/autos/
+  - config.json project defaults read by BLine-Lib
+  - project.json path names, Path Groups, linked elements, and editor settings
+  - paths/
+    - first-path.json
+    - score-to-pickup.json
+</FileTree>
+
+| File | Read by | Contents |
+| --- | --- | --- |
+| `config.json` | BLine-Lib and BLine Web | The values from **File → Settings → Path Defaults**. See [Config JSON](/reference/config-json/). |
+| `paths/*.json` | BLine-Lib and BLine Web | One file per path. `new Path("first-path")` loads `paths/first-path.json`. See [Path JSON](/reference/path-json/). |
+| `project.json` | BLine Web | Path display names, Path Groups, linked elements, Lib Keys, and editor-only settings. |
+
+Copy the whole folder when moving a project between computers. BLine-Lib ignores `project.json`, but BLine Web needs it to restore names, Path Groups, and linked elements.
+
+## Paths
+
+**File → New Path** adds a path to the project. The path dropdown in the toolbar switches between paths. The **Edit** menu contains **Save Path As...**, **Rename Path...**, and **Delete Paths...**. The **Project Navigator**, opened with the button at the left end of the toolbar, lists every path and Path Group.
+
+<Lesson id="path-management" title="Path Management" min={4} />
+
+## Saving
+
+BLine Web saves changes automatically. The save status shows where the project is saved. **Save now** (`Ctrl+S` / `⌘S`) saves immediately.
+
+### Browser
+
+In the browser, projects are saved in the browser's storage on the current device. The save status reads **Autosave: Browser persistent storage**. Browser projects are managed from **File → Workspace**:
+
+- **New Project**
+- **Open Project...**
+- **Delete Projects...**
+
+**File → Recent Projects** lists projects saved in this browser.
+
+Browser storage is not a file on disk. Export the autos folder to update the robot project. Importing a folder does not keep it synchronized with the browser copy.
+
+### Desktop App
+
+The desktop app saves directly to an autos folder on disk. The save status shows the folder path. Folders are managed from **File → Folder**:
+
+- **Open Project Folder...**: open an existing autos folder.
+- **Create Project Folder...**: create a new autos folder.
+
+When a robot project folder is selected instead of an autos folder, the app uses `src/main/deploy/autos` if the robot project has a `src/main/deploy` folder. Missing `config.json` and `paths/` are created as needed.
+
+**File → Recent Project Folders** lists recently opened folders. Saving does not deploy code; deploy the robot project as usual after editing.
+
+## Import and Export
+
+All import and export commands are in **File → Import / Export**, except config commands, which are in **File → Config**.
+
+| Command | Use |
+| --- | --- |
+| **Import Autos Folder...** | Open an autos folder as a browser project. Select the folder, not a ZIP file. Browser only. |
+| **Export Autos Folder...** | Write the project as an autos folder. Browser only. |
+| **Import Project Archive...** | Open a `.bline-project.json` file. |
+| **Export Project Archive...** | Save the whole project as a single `<name>.bline-project.json` file. |
+| **Import Path...** | Add a path file to the current project. |
+| **Export Path...** | Save the active path as a path file. |
+| **Import Config...** | Load project defaults from a `config.json` file. |
+| **Export Config...** | Save the project's `config.json`. |
+
+### Export to a Robot Project
+
+When the browser supports folder access, **Export Autos Folder...** asks for a destination folder:
+
+- If the selected folder is named `autos`, the files are written into it.
+- If the selected folder contains `src/main/deploy`, the files are written to `src/main/deploy/autos`.
+- Otherwise, an `autos` folder is created inside the selected folder.
+
+In browsers without folder access, the folder is downloaded as `autos.zip`. Unzip it into `src/main/deploy`.
+
+When a browser project with the same project ID already exists, importing asks whether to replace that project or import a copy. In the desktop app, importing an autos folder or archive replaces the contents of the open project folder.
+
+## Offline Use
+
+BLine Web works without an internet connection after it has been opened once. While online, the editor downloads a complete offline copy. If the site is unavailable, opening the same address in the same browser on the same device loads the offline copy. A Wi-Fi-off icon beside the save status indicates that the offline copy is in use. No installation is required.
+
+Projects can be edited, previewed, and saved offline. Updates download in the background. Each open tab reloads to the new version after its changes are saved.
+
+<Lesson id="use-bline-offline" title="How to use BLine offline" min={1} />
+
+## Related
+
+- [Path Groups and Linking](/web/path-groups/): organize paths within a project.
+- [Settings](/web/settings/): which settings are written to `config.json`.

@@ -1,8 +1,86 @@
 ---
 title: "Settings"
-description: "Robot, path default, field, generator, and event trigger settings."
+description: "Robot, path default, field, generator, and event trigger settings in BLine Web."
 ---
 
-import Draft from '../../../components/Draft.astro';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="every setting in File → Settings with its unit and default." />
+In BLine Web, project settings are edited in **File → Settings**. The dialog has five sections: **Robot**, **Path Defaults**, **Field**, **Generator**, and **Event Triggers**. Changes apply when **Save** is clicked.
+
+Only the **Path Defaults** values are written to `config.json` and read by BLine-Lib. The other sections affect the editor and preview only. See [Config JSON](/reference/config-json/).
+
+## Robot
+
+<Lesson id="robot-settings" title="Robot" min={4} />
+
+| Setting | Unit | Default | Meaning |
+| --- | --- | --- | --- |
+| **Drive type** | — | **Swerve / Mecanum** | **Swerve / Mecanum** or **Tank**. Tank paths ignore intermediate rotation targets and add driving-direction buttons beside playback. |
+| **Robot Length (m)** | m | `0.8` | Outside bumper length, used for the robot footprint in the preview. Does not change path coordinates. |
+| **Robot Width (m)** | m | `0.8` | Outside bumper width, used for the robot footprint in the preview. |
+| **Legacy appearance** | — | Off | Uses the robot heading marker style from earlier BLine versions. |
+| **Enable Protrusions** | — | Off | Shows a mechanism that extends beyond the bumpers, such as an intake. |
+| **Protrusion Distance (m)** | m | `0` | How far the protrusion extends beyond the bumpers. |
+| **Protrusion Side** | — | `none` | The robot edge the protrusion extends from: `none`, `left`, `right`, `front`, or `back`. |
+| **Default Protrusion State** | — | `shown` when enabled | Whether the protrusion is `shown` or `hidden` at the start of a path. |
+| **Show On Event Keys** | — | None | Lib Keys that extend the protrusion in the preview. |
+| **Hide On Event Keys** | — | None | Lib Keys that retract the protrusion in the preview. |
+
+Protrusion settings change only the preview. Robot code still decides what each event does.
+
+## Path Defaults
+
+<Lesson id="settings-path-defaults" title="Path Defaults" min={2} />
+
+Path defaults apply wherever a path has no constraint of its own. They also limit the output of **Generate**. Set them to the robot's measured limits. See [Constraints](/web/constraints/).
+
+| Setting | Unit | Default | Meaning |
+| --- | --- | --- | --- |
+| **Default Max Velocity (m/s)** | m/s | `4.5` | Maximum translational speed. |
+| **Default Max Accel (m/s2)** | m/s² | `12` | Maximum translational acceleration. |
+| **Default Handoff Distance (m)** | m | `0.45` | Handoff distance for intermediate translation elements without their own value. |
+| **Default Handoff Mode** | — | `radius` | `radius` or `progress`. See [Handoffs](/web/editing-paths/#handoffs). |
+| **Default Max Rot Vel (deg/s)** | deg/s | `720` | Maximum rotational speed. |
+| **Default Max Rot Accel (deg/s2)** | deg/s² | `1500` | Maximum rotational acceleration. |
+| **End Translation Tolerance (m)** | m | `0.03` | How close the robot must be to the final position for the path to finish. |
+| **End Rotation Tolerance (deg)** | deg | `2` | How close the robot must be to the final heading for the path to finish. |
+
+## Field
+
+<Lesson id="settings-field" title="Field" min={2} />
+
+| Setting | Unit | Default | Meaning |
+| --- | --- | --- | --- |
+| **Field Image** | — | **REBUILT 2026** | The canvas background. Built-in options are **Rapid React 2022**, **Charged Up 2023**, **Crescendo 2024**, **Reefscape 2025**, **Reefscape 2025 (Annotated)**, **REBUILT 2026**, and **Blank Meter Grid**, plus any uploaded fields. |
+| **Field Name** | — | — | The name of an uploaded field. |
+| **Field Length (m)** | m | `18` for **Blank Meter Grid** | Horizontal size of the image or grid. Editable for uploaded fields and **Blank Meter Grid**. |
+| **Field Width (m)** | m | `9` for **Blank Meter Grid** | Vertical size of the image or grid. Editable for uploaded fields and **Blank Meter Grid**. |
+| **Field Padding X (m)** | m | — | Margin between the left and right image edges and the usable field coordinates. Uploaded fields only. |
+| **Field Padding Y (m)** | m | — | Margin between the top and bottom image edges and the usable field coordinates. Uploaded fields only. |
+
+**Upload Image** adds a PNG, JPEG, or WebP image as a custom field. **Replace Image** and **Remove Custom Field** appear when an uploaded field is selected. Changing the field image does not move path elements; paths keep their field coordinates.
+
+## Generator
+
+<Lesson id="settings-generator" title="Generator" min={2} />
+
+| Setting | Unit | Default | Meaning |
+| --- | --- | --- | --- |
+| **Keep in sync** | — | On | Regenerate automatic radii and velocity caps whenever the path or generator settings change. |
+| **Velocity safety factor** | — | `1` | Fraction of the velocity limit that generated values may use, from `0.05` to `1`. `0.9` uses 90%. |
+| **Acceleration safety factor** | — | `1` | Fraction of the acceleration limit that generated values may use, from `0.05` to `1`. |
+| **Merge difference (m/s)** | m/s | `0.3` | Generated speed caps that differ by less than this value are combined. Larger values produce fewer caps. |
+
+**Keep in sync** is an editor preference saved on the current device. The other generator settings are saved in `project.json`.
+
+## Event Triggers
+
+<Lesson id="settings-event-triggers" title="Event Triggers" min={2} />
+
+The **Event Triggers** section lists the Lib Keys registered in the project, with the number of event triggers that use each key. Registered keys are suggested when editing an event trigger's **Lib Key**.
+
+- **+** registers a new key without adding an event to a path.
+- The search field filters the list.
+- The menu beside each key contains **Rename All**, **Duplicate**, and **Delete**. **Rename All** replaces the key in every path and protrusion setting. **Delete** removes the registration and clears matching Lib Keys; the event triggers stay in place.
+
+See [Event Triggers](/lib/event-triggers/) to register commands for these keys in robot code.

@@ -1,8 +1,104 @@
 ---
 title: "Controls and Shortcuts"
-description: "Keyboard shortcuts in BLine Web."
+description: "Keyboard shortcuts, mouse controls, and the command palette in BLine Web."
 ---
 
-import Draft from '../../../components/Draft.astro';
+This page lists the keyboard shortcuts and mouse controls in BLine Web. Press `?` in the editor to show the shortcut list, or open it from **Help and tutorials → Keyboard shortcuts**.
 
-<Draft covers="the full shortcut list and command palette." />
+Shortcuts do not run while a text field has focus, except **Save now**, **Toggle inspector**, and the command palette.
+
+## Command Palette
+
+The command palette runs editor commands and opens paths by name. Open it with `Ctrl+K` / `⌘K` or `F1`, or from **Help and tutorials → Command palette**.
+
+Type to filter commands, use `↑` and `↓` to move through the results, press `Enter` to run the selected command, and press `Esc` to close the palette.
+
+| Command | Shortcut |
+| --- | --- |
+| **Open project navigator** / **Close project navigator** | — |
+| **Create new path** | — |
+| **Open project settings** | — |
+| **Save now** | `Ctrl+S` / `⌘S` |
+| **Undo** | `Ctrl+Z` / `⌘Z` |
+| **Redo** | `Ctrl+Shift+Z` / `⌘⇧Z` |
+| **Generate constraints** | — |
+| **Duplicate element** | `Ctrl+D` / `⌘D` |
+| **Toggle inspector** | `Ctrl+B` / `⌘B` |
+| **Keyboard shortcuts** | `?` |
+| **Select tool**, **Waypoint tool**, **Translation tool**, **Rotation tool**, **Event tool**, **Curve tool** | See [Canvas Tools](#canvas-tools) |
+| **Open path: *name*** (one per path) | — |
+
+## Keyboard Shortcuts
+
+### Project and Edit
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Save now | `Ctrl+S` | `⌘S` |
+| Undo | `Ctrl+Z` | `⌘Z` |
+| Redo | `Ctrl+Shift+Z` or `Ctrl+Y` | `⌘⇧Z` or `⌘Y` |
+| Duplicate element | `Ctrl+D` | `⌘D` |
+| Toggle inspector | `Ctrl+B` | `⌘B` |
+| Command palette | `Ctrl+K` or `F1` | `⌘K` or `F1` |
+| Keyboard shortcuts | `?` | `?` |
+
+### Canvas Tools
+
+| Tool | Key |
+| --- | --- |
+| Select | `V` |
+| Waypoint | `1` |
+| Translation | `2` |
+| Rotation | `3` |
+| Event | `4` |
+| Curve | `C` |
+| Return to the Select tool | `Esc` |
+
+### Path Elements
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Nudge selected element 0.05 m | Arrow keys | Arrow keys |
+| Nudge selected element 0.25 m | `Shift` + arrow keys | `⇧` + arrow keys |
+| Previous / next element | `[` / `]` | `[` / `]` |
+| Move element up / down in the list | `Alt+↑` / `Alt+↓` | `⌥↑` / `⌥↓` |
+| Delete selected element or constraint range | `Delete` or `Backspace` | `Delete` |
+
+### Canvas View
+
+These keys work while the canvas has focus.
+
+| Action | Key |
+| --- | --- |
+| Fit view | `0` |
+| Zoom in | `+` or `=` |
+| Zoom out | `-` |
+
+`Ctrl` / `⌘` with `+`, `-`, or `0` is left to the browser or desktop app and resizes the whole interface.
+
+### Playback
+
+| Action | Key |
+| --- | --- |
+| Restart simulation | `J` or `Home` |
+| Play or pause | `K` or `Space` |
+| Jump to end | `L` or `End` |
+
+## Mouse Controls
+
+| Action | Control |
+| --- | --- |
+| Zoom at the pointer | Scroll wheel |
+| Pan | Drag empty space with the Select tool |
+| Move an element | Drag its center |
+| Rotate a waypoint | Drag the robot's front edge |
+| Select a range of elements or constraint values | `Shift`+click |
+| Add or remove individual elements or constraint values | `Ctrl`+click / `⌘`+click |
+| Switch to another path in the Path Group | Click its faint overlay on the canvas |
+
+The canvas view controls also provide **Zoom in**, **Zoom out**, **Fit view**, and a button to show or hide Path Group overlays.
+
+## Related
+
+- [Editing Paths](/web/editing-paths/): what each canvas tool places.
+- [Constraints](/web/constraints/): selecting and editing constraint ranges.

@@ -1,0 +1,22 @@
+---
+/**
+ * An editor recording in a browser-window frame. Videos load when they scroll near the viewport
+ * and stay paused for visitors who prefer reduced motion.
+ */
+interface Props { src: string; poster: string; label: string; eager?: boolean; url?: string }
+const { src, poster, label, eager = false, url = 'bline.run' } = Astro.props;
+---
+<figure class="bl-clip not-content">
+  <div class="bl-clip__bar" aria-hidden="true"><i></i><i></i><i></i><span>{url}</span></div>
+  <video
+    class="bl-clip__video"
+    muted loop playsinline
+    preload={eager ? 'auto' : 'none'}
+    poster={poster}
+    aria-label={label}
+    data-clip={eager ? 'eager' : 'lazy'}
+    width="1280" height="720"
+  >
+    <source src={src} type="video/mp4" />
+  </video>
+</figure>

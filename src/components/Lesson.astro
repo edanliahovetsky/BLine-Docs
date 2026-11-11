@@ -2,9 +2,11 @@
 // Links a BLine Web lesson by its public ID (BLine-Web src/ui/tours/tours.ts). Opens in a new tab.
 interface Props { id: string; title: string; min: number }
 const { id, title, min } = Astro.props;
+// Titles come from BLine-Web src/ui/tours; the category prefix is redundant inside a page.
+const shown = title.replace(/^Advanced — /, '');
 ---
 <a class="bl-lesson not-content" href={`https://bline.run/?lesson=${id}`} target="_blank" rel="noopener">
   <span class="bl-lesson__tag">Lesson</span>
-  <span class="bl-lesson__title">{title}</span>
+  <span class="bl-lesson__title">{shown}</span>
   <span class="bl-lesson__meta">{min} min · BLine Web ↗</span>
 </a>

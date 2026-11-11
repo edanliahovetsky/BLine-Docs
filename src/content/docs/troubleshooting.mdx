@@ -1,8 +1,110 @@
 ---
-title: "Troubleshooting"
-description: "Common problems and their fixes."
+title: Troubleshooting
+description: Causes and fixes for common path-following problems.
 ---
 
-import Draft from '../../components/Draft.astro';
+This page lists common problems with BLine paths by symptom. Each symptom lists likely causes, most common first.
 
-<Draft covers="symptom-first fixes for direction, starting, flipping, oscillation, handoffs, completion, and events." />
+BLine-Lib reports most problems as warnings that start with `FollowPath:` in the Driver Station console. Check the console first. To see what the follower is doing, log its telemetry; see [Logging](/lib/logging/).
+
+## Setup
+
+### Robot Crashes at Startup with NoClassDefFoundError
+
+- **BLine-Lib beta.2 or earlier with `OpModeRobot`.** The error names `org/wpilib/command3/Command` or `org/wpilib/command2/Subsystem`. Update to `v2027.0.0-beta.3` and replace `frc.robot.lib.BLine.` with `bline.` in imports. See [Versions](/reference/versions/).
+- **Wrong builder for the command framework.** Use `FollowPath.Builder` with Commands v3 and `FollowPathV2.Builder` with Commands v2.
+
+### Path File Does Not Load
+
+`new Path(...)` throws an `IllegalArgumentException` that names the file and field.
+
+- **Wrong location.** Path files must be in `src/main/deploy/autos/paths/`. Pass the file name with or without `.json`.
+- **Missing `config.json`.** `config.json` must be in `src/main/deploy/autos/`. Export the whole autos folder from BLine Web.
+- **Hand-edited fields.** Check the named field against [Path JSON](/reference/path-json/).
+
+## Motion
+
+### Robot Does Not Start Moving
+
+- **The command scheduler is not running.** Run the scheduler once per loop in `robotPeriodic()`. See [Getting Started with BLine-Lib](/lib/getting-started/).
+- **The path is not valid.** The command logs a `FollowPath:` warning and ends at once. Common causes are a path whose last element is not a waypoint or translation target, and a limit or tolerance of `0`.
+- **Translation gain is zero.** Translation speed is the translation controller's output for the distance remaining. A P gain of `0` requests no speed.
+- **Drive output is not applied.** Confirm that the method passed as the drive output sends the requested velocity to the drivetrain on every call.
+- **Another command took the drive.** A command that requires the drive, including an event command, cancels the path command. See [Event Command Interrupts the Path](#event-command-interrupts-the-path).
+- **`DriveDirection.BACKWARD` on a holonomic drivetrain.** Backward driving requires `DriveType.TANK`.
+
+### Robot Drives the Wrong Direction
+
+- **Wrong velocity frame.** The drive output receives robot-relative velocity: +x forward, +y left, counterclockwise positive. A drive method that treats it as field-relative drives correctly only at a heading of 0.
+- **Inverted gyro.** The pose heading must increase counterclockwise. With a clockwise-positive gyro, the robot spins or drives in the wrong direction.
+- **Wrong pose frame.** The pose must be in field coordinates with the origin at the blue alliance corner. Use the frame check in [Alliance Flip and Mirror](/lib/alliance-flip/#coordinate-frames).
+- **Red alliance inversion in the drive code.** Drive code that inverts inputs for the red alliance also inverts path output, so the path is flipped twice. Apply the inversion only to joystick input.
+- **Tank direction.** A tank path set to **Drive backward** drives rear first. Check the path's `tank_drive_direction`.
+
+### Robot Drives to the Start First
+
+- **The pose was not reset.** The first segment runs from the robot's measured pose to the path's first point. Use `withPoseReset()` on the first path of an autonomous routine, or place the robot at the path's start.
+- **A path built from the current pose.** For a path generated during a match, create a path with only the destination. It starts at the robot's measured pose. Do not use `withPoseReset()` on it.
+
+See [Library Details](/reference/library/#command-start).
+
+### Path Is Flipped or Mirrored Incorrectly
+
+- **Path not drawn on the blue side.** Draw paths in blue alliance coordinates. `withDefaultShouldFlip()` flips them for the red alliance.
+- **Alliance not known when the command starts.** The alliance is read once when each path starts. If it is unknown, the path is not flipped.
+- **Flipped twice.** Remove red alliance inversion from the drive code, as above.
+- **Mirror used instead of flip.** Mirroring reflects a path across the field's lengthwise centerline and negates its headings. Flipping moves it to the other alliance. A mirrored path may need different headings.
+- **Field size.** Flipping and mirroring use `FlippingUtil.fieldSizeX` and `FlippingUtil.fieldSizeY`, which default to 16.54 m and 8.07 m. Set them to the current field's size.
+
+See [Alliance Flip and Mirror](/lib/alliance-flip/).
+
+### Robot Oscillates Near the Path
+
+- **Measured velocity is not measured.** The velocity supplier must return the drivetrain's measured velocity, not the last commanded velocity.
+- **Gains are too high.** Tune in order: translation, then rotation, then cross-track. Lower the P gain of the controller that oscillates. See [Tuning](/lib/tuning/).
+- **End tolerance is too tight.** Use 0.05 to 0.08 m while tuning, then reduce it in small steps.
+- **Handoff distance is too small.** A robot that circles or rocks around an intermediate target has not entered its handoff radius. Increase the target's handoff distance.
+- **Wheel slip.** Lower the maximum acceleration, especially with odometry-only localization.
+- **Large pose corrections.** Pose jumps that are large compared to the handoff distance cause sudden corrections. Increase the handoff distance on fast segments.
+
+### Robot Skips or Cuts Waypoints
+
+Intermediate waypoints and translation targets are pass-through points. The robot hands off to the next target before it reaches the current one.
+
+- **Handoff distance is large.** The robot turns toward the next target when it is within the handoff distance. Reduce the distance on targets the robot must pass closely.
+- **Progress handoff.** A `progress` target hands off when the robot's projected position passes the threshold, even if the robot is off the line. Use `radius` for targets that must be reached.
+- **Segment shorter than the handoff distance.** If the robot is already within the next target's handoff distance, that target hands off in the same loop.
+- **The robot must stop at a point.** Only the final target of a path is reached exactly. End the path at that point and start the next path from it.
+
+See [Library Details](/reference/library/#handoffs).
+
+### Path Never Finishes
+
+A path finishes when the robot is within both end tolerances.
+
+- **Tolerances are too tight.** Increase `end_translation_tolerance_meters` or `end_rotation_tolerance_deg`.
+- **The robot stops short of the end.** Translation speed decreases with the distance remaining and can become too small to move the robot. Increase the translation P gain or loosen the translation tolerance.
+- **The final heading is not reached.** Increase the rotation P gain, or set a small minimum rotation velocity for the final heading target.
+- **The pose is not updating.** Update odometry or the pose estimator every loop.
+
+Add a timeout to autonomous routines so that a path that cannot finish does not block the routine. See [Build an Auto](/lib/build-an-auto/).
+
+## Events
+
+### Event Command Does Not Run
+
+- **Key mismatch.** The console shows `FollowPath: Unregistered event trigger key: <key>`. Keys are case-sensitive and must match the **Lib Key** in the path.
+- **Registered too late.** Register keys during robot setup, before the path runs.
+- **Registered with the other framework.** Register keys with `FollowPath.registerEventTrigger` for Commands v3 paths and `FollowPathV2.registerEventTrigger` for Commands v2 paths.
+- **The path ended early.** Events that are not reached before a path is canceled never run.
+- **An earlier event was not reached.** Events run in path order. An event is not queued until every earlier event has been reached.
+- **The command is already running.** Scheduling a running command does not restart it.
+
+Events run on the scheduler cycle after they are reached, not in the same cycle. See [Library Details](/reference/library/#events).
+
+### Event Command Interrupts the Path
+
+- **The event command requires the drive.** Scheduling it cancels the path command. Remove the drive requirement from event commands.
+- **The event command requires a subsystem used by the routine.** In Commands v2, a sequence holds the requirements of all its commands. Build the routine with `BLineCommandsV2.sequence(...)`, which proxies each command. In Commands v3, await paths inside a `Command.noRequirements(...)` command.
+
+See [Event Triggers](/lib/event-triggers/#command-requirements) and [Build an Auto](/lib/build-an-auto/).

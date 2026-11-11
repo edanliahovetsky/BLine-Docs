@@ -1,0 +1,118 @@
+---
+import { Code, LinkCard } from '@astrojs/starlight/components';
+import Clip from './Clip.astro';
+import { stats, featuredTeams } from '../../data/teams';
+import '../../styles/home.css';
+
+const robotCode = `var paths = new FollowPath.Builder(
+    DriveType.SWERVE, drive,
+    drive::getPose, drive::resetPose,
+    drive::getMeasuredRobotRelativeVelocity,
+    drive::driveRobotRelative,
+    new PIDController(5, 0, 0),   // translation
+    new PIDController(3, 0, 0),   // rotation
+    new PIDController(2, 0, 0)    // cross-track
+).withDefaultShouldFlip();
+
+Command auto = paths.build(new Path("Center Sweep")).withPoseReset();`;
+
+const features = [
+  {
+    title: 'Draw and simulate',
+    body: 'Place waypoints on the field in BLine Web. The editor simulates the robot following the path at your robot’s limits, so you can check an auto before you deploy it.',
+    link: { text: 'Editing Paths', href: '/web/editing-paths/' },
+    clip: 'simulate', label: 'BLine Web simulating a path across the 2026 field',
+  },
+  {
+    title: 'Generated constraints',
+    body: '**Generate** sets a velocity limit and handoff radius for each part of the path from your robot settings. Any generated value can be replaced with your own.',
+    link: { text: 'Constraints', href: '/web/constraints/' },
+    clip: 'generate', label: 'Generating velocity limits and handoff radii in BLine Web',
+  },
+  {
+    title: 'Path groups',
+    body: 'Group the paths that make up each auto. Linked elements keep shared points identical across paths, so one edit updates every path that uses them.',
+    link: { text: 'Path Groups and Linking', href: '/web/path-groups/' },
+    clip: 'organize', label: 'The Project Navigator with path groups in BLine Web',
+  },
+  {
+    title: 'Lessons in the editor',
+    body: '17 interactive lessons run inside BLine Web in a separate practice project. Each covers one feature and takes 1 to 6 minutes.',
+    link: { text: 'Lessons', href: '/web/lessons/' },
+    clip: 'learn', label: 'A BLine Web lesson on handoffs and acceleration',
+  },
+];
+const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+---
+<div class="bl-home not-content">
+  <section class="bl-hero">
+    <a class="bl-pill" href="/reference/versions/"><span>2027</span> BLine Web v1.0.0 · BLine-Lib 2027 beta for WPILib 2027</a>
+    <h1>Autonomous paths for FRC robots</h1>
+    <p class="bl-hero__lede">Draw paths in BLine Web and follow them with BLine-Lib. Used by 50+ teams, including 24 at the 2026 FIRST Championship.</p>
+    <div class="bl-hero__actions">
+      <a class="bl-btn bl-btn--primary" href="/getting-started/installation/">Get Started</a>
+      <a class="bl-btn" href="https://bline.run/" target="_blank" rel="noopener">Open BLine Web <span aria-hidden="true">↗</span></a>
+    </div>
+    <!-- Hype video slot: swap src/poster for the launch video when it is ready. -->
+    <div class="bl-hero__media">
+      <Clip src="/media/simulate.mp4" poster="/media/simulate.webp" label="BLine Web simulating an autonomous path on the 2026 field" eager />
+    </div>
+  </section>
+
+  <section class="bl-teams" aria-labelledby="bl-teams-h">
+    <h2 id="bl-teams-h">Used by the best teams in FRC</h2>
+    <div class="bl-teams__strip" aria-label="Teams running BLine in 2026">
+      <div class="bl-teams__track">
+        {[...featuredTeams, ...featuredTeams].map((t, i) => <span aria-hidden={i >= featuredTeams.length ? 'true' : undefined}>{t}</span>)}
+      </div>
+    </div>
+    <dl class="bl-stats">
+      {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+    </dl>
+    <a class="bl-more" href="/teams/">See what teams say <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="bl-features">
+    {features.map((f, i) => (
+      <div class:list={['bl-feature', { 'bl-feature--flip': i % 2 === 1 }]}>
+        <div class="bl-feature__text">
+          <h2>{f.title}</h2>
+          <p set:html={md(f.body)} />
+          <a href={f.link.href}>{f.link.text} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="bl-feature__media">
+          <Clip src={`/media/${f.clip}.mp4`} poster={`/media/${f.clip}.webp`} label={f.label} />
+        </div>
+      </div>
+    ))}
+    <div class="bl-feature">
+      <div class="bl-feature__text">
+        <h2>Follow on the robot</h2>
+        <p>BLine-Lib is a Java vendor library that follows exported paths on swerve, mecanum, and tank drivetrains. It supports Commands v3 and Commands v2, and flips paths for the red alliance.</p>
+        <a href="/lib/getting-started/">BLine-Lib <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="bl-feature__media bl-feature__code">
+        <Code code={robotCode} lang="java" title="RobotContainer.java" />
+      </div>
+    </div>
+  </section>
+
+  <section class="bl-start" aria-labelledby="bl-start-h">
+    <h2 id="bl-start-h">Get started</h2>
+    <div class="bl-start__grid">
+      <LinkCard title="Installation" description="Install BLine Web and add BLine-Lib to your robot project." href="/getting-started/installation/" />
+      <LinkCard title="Quick Start" description="Draw a path and run it on your robot." href="/getting-started/quick-start/" />
+      <LinkCard title="Coming from PathPlanner" description="How PathPlanner concepts map to BLine." href="/getting-started/coming-from-pathplanner/" />
+      <LinkCard title="Migrating from 2026" description="Update a 2026 BLine project to WPILib 2027." href="/getting-started/migrating-from-2026/" />
+    </div>
+  </section>
+
+  <footer class="bl-note">
+    <p>BLine is free and open source under the BSD 3-Clause license. Built and developed by Team 2638 Rebel Robotics.</p>
+    <p>These docs cover BLine Web v1.0.0 and BLine-Lib 2027.0.0-beta.3 for WPILib 2027. For WPILib 2026, see the <a href="/archive/2026/">2026 documentation</a>.</p>
+  </footer>
+</div>
+
+<script>
+  import './clips.ts';
+</script>

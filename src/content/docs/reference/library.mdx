@@ -1,8 +1,99 @@
 ---
-title: "Library Details"
-description: "Detailed BLine-Lib behavior."
+title: Library Details
+description: How BLine-Lib starts a path, resolves handoffs, dispatches events, and ends a path.
 ---
 
-import Draft from '../../../components/Draft.astro';
+This page describes the run-time behavior of BLine-Lib v2027.0.0-beta.3 in detail. The behavior is the same for `FollowPath` (Commands v3) and `FollowPathV2` (Commands v2).
 
-<Draft covers="handoff precedence, event ordering and dispatch, path snapshots, and endpoint tolerances." />
+## Command Start
+
+Each time a path command starts, BLine-Lib prepares a new run from the current state of its `Path`:
+
+1. Validates the path and copies it. Edits to the `Path` object after this point affect the next run, not the active one. Path files are not reread.
+2. Reads the flip and mirror suppliers once and applies them to the copy.
+3. Resolves constraints, end tolerances, handoff modes, and handoff distances from the path and the installed project defaults.
+4. Resets the pose to the path's start, if `withPoseReset()` is set and the path has an authored start.
+5. Reads the robot's pose and measured velocity. This pose is the start of the first segment.
+6. Resets the translation, rotation, and cross-track controllers.
+
+If validation fails, the command logs a warning that starts with `FollowPath:` and ends without driving.
+
+A path has an **authored start** when it has more than one element and its first element is a waypoint or translation target. A path with one destination, or one that begins with a rotation target or event trigger, starts at the robot's measured pose. For those paths, `withPoseReset()` logs a warning and skips the reset. When the authored start is a translation target, the reset keeps the robot's measured heading.
+
+Without a pose reset, the first segment runs from the measured pose to the path's first translation target. A robot that is away from the authored start drives to it first.
+
+## Handoffs
+
+A **handoff** moves the follower from one translation target to the next. Every translation target except the last one hands off when either condition is true:
+
+- The robot is within the handoff distance of the target.
+- The target uses `progress` mode, and the robot's position projected onto the incoming segment is within the handoff distance of the target, measured along the segment.
+
+In `progress` mode the robot does not need to be inside the handoff radius. Segments shorter than 1 µm hand off immediately, and several handoffs can occur in one loop. The last translation target never hands off; it uses the [end tolerances](#path-end).
+
+Handoff settings are resolved per translation target, in this order:
+
+| Setting | Resolution order |
+| --- | --- |
+| Mode | Target `handoff_mode` → path `handoff_mode` → `default_handoff_mode` in `config.json` → `radius` |
+| Distance | Target `intermediate_handoff_radius_meters` → `default_intermediate_handoff_radius_meters` in `config.json` |
+
+The handoff distance is in meters in both modes. In Java, set a target's values with `withHandoffMode(...)` and `withHandoffDistanceMeters(...)`, and the path's mode with `path.setHandoffMode(...)`.
+
+## Rotation
+
+Each heading target is placed at a distance along the path. A waypoint's heading is at the waypoint. A rotation target's heading is at `t_ratio` along its segment.
+
+- With `profiled_rotation` set to `true`, the requested heading changes linearly with distance from the previous heading target to this one.
+- With `profiled_rotation` set to `false`, the requested heading changes to this target as soon as the robot passes the previous heading target.
+
+Consecutive headings are joined the shorter way around. If two targets share a position, the later one in the path is used. Rotation progress is separate from translation handoffs: when a handoff cuts a corner, the heading continues from the value requested at that position. The rotation controller and the angular limits control the actual turn.
+
+`DriveType.TANK` ignores intermediate headings. It turns to the last waypoint's heading only at the end of the path.
+
+## Events
+
+An event trigger is reached when the robot's position, projected onto the event's segment, reaches the trigger's `t_ratio`. The segment runs from the previous translation target, or the start pose, to the next translation target. The projection is used, so the robot does not need to be on the line. An event on a segment the follower has already handed off from is reached immediately.
+
+Reached events are handled in this order:
+
+1. **Queue.** Events are queued in path order, in the same loop in which they are reached. An event is not queued until every earlier event in the path has been reached.
+2. **Look up.** The key is looked up when the event is queued. An unregistered key logs `FollowPath: Unregistered event trigger key: <key>` and nothing runs. Registering a key again affects events queued later.
+3. **Dispatch.** The command scheduler runs queued events outside the path command, normally on the next scheduler cycle. A registered `Command` is scheduled; a registered `Runnable` is called. An exception in a `Runnable` is logged, and the other events still run.
+
+When a path finishes normally, events on its final segment that have not been reached are queued, because reaching the end tolerance completes that segment. When a path is canceled or fails, its queued events are removed and unreached events are never queued.
+
+Scheduled event commands are independent of the path command. They are not canceled when the path ends. `FollowPath.clearPendingEventTriggers()` and `FollowPathV2.clearPendingEventTriggers()` remove all queued events but do not cancel commands that are already scheduled.
+
+An event command that requires the drive mechanism or subsystem cancels the path command when it is scheduled. See [Event Triggers](/lib/event-triggers/#command-requirements).
+
+## Path End
+
+The end tolerances come from the path's `end_translation_tolerance_meters` and `end_rotation_tolerance_deg`, or from `config.json` when the path does not set them. The position check uses the distance from the robot to the final translation target.
+
+How a path ends depends on the minimum translation velocity at the final translation target.
+
+### Stopping End
+
+With a minimum velocity of `0`, the default:
+
+- Swerve and mecanum: when the robot is within the translation tolerance, the translation command becomes zero and the robot turns to the final heading. The path finishes when the robot is within both tolerances.
+- Tank: when the robot is within the translation tolerance, forward speed becomes zero and the robot turns in place to the last waypoint's heading. If the path ends with a translation target, there is no final turn.
+
+The final heading is the last heading target along the path. Completion does not wait for the robot's velocity to settle. When the command ends, it sends a zero velocity.
+
+### Rolling End
+
+With a positive minimum velocity at the final translation target, the path finishes as soon as the robot is within the translation tolerance. The heading is not checked. The command does not send a zero velocity when it ends; the drivetrain keeps the last command until the next command drives it. Plan what runs after a rolling end.
+
+A canceled or failed path always sends a zero velocity.
+
+:::caution
+A path that cannot reach both tolerances never finishes. Use tolerances the robot can reach, and add a timeout to autonomous routines.
+:::
+
+## Related
+
+- [Path JSON](/reference/path-json/): the fields used on this page.
+- [Tuning](/lib/tuning/): controller gains and tolerances.
+- [Troubleshooting](/troubleshooting/): symptoms and fixes.

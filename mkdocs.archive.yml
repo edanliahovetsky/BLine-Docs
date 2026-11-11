@@ -1,0 +1,7 @@
+# Builds the 2026 documentation (docs/) as an archive under /archive/2026/ of the 2027 site.
+# Used by `npm run build:archive`; kept out of the main site's Pagefind search.
+INHERIT: mkdocs.yml
+site_name: BLine Documentation (2026)
+site_url: https://docs.bline.run/archive/2026/
+extra:
+  archive: true

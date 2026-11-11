@@ -1,8 +1,165 @@
 ---
-title: "Build an Auto"
-description: "Combine paths and commands into an autonomous routine."
+title: Build an Auto
+description: Combine paths and commands into an autonomous routine.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-<Draft covers="sequencing in Commands v3 and v2, auto choosers, and timeouts." />
+In BLine-Lib, an autonomous routine is a command that runs path commands in order, together with other robot commands such as scoring. This page covers sequencing, timeouts, selecting a routine, and ending autonomous.
+
+## Sequence Paths
+
+Load each path once during robot initialization. Reset the pose only on the first path; later paths continue from the robot's measured pose.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import bline.path.Path;
+import org.wpilib.command3.Command;
+
+Path leave = new Path("leave");
+Path collect = new Path("collect");
+
+Command twoPiece() {
+    return Command.noRequirements(co -> {
+        co.await(paths.build(leave).withPoseReset());
+        co.await(shooter.shoot());
+        co.await(paths.build(collect));
+        co.await(shooter.shoot());
+    }).named("Two Piece");
+}
+```
+
+`Command.noRequirements` creates a routine that does not hold the drive or shooter requirements itself. Each awaited command claims its own requirements only while it runs, so event commands can use the same mechanisms between paths.
+</TabItem>
+<TabItem label="Commands v2">
+```java
+import bline.commands.BLineCommandsV2;
+import bline.path.Path;
+import org.wpilib.command2.Command;
+
+Path leave = new Path("leave");
+Path collect = new Path("collect");
+
+Command twoPiece() {
+    return BLineCommandsV2.sequence(
+        paths.build(leave).withPoseReset(),
+        shooter.shoot(),
+        paths.build(collect),
+        shooter.shoot()
+    ).withName("Two Piece");
+}
+```
+
+`BLineCommandsV2` provides `sequence`, `parallel`, `race`, `deadline`, `either`, `select`, `repeatingSequence`, and `defer`. Each wraps its child commands with `asProxy()`, so the group does not hold every child's requirements for its whole duration. Use these instead of the matching `Commands` methods when a path has [event triggers](/lib/event-triggers/) that use subsystems required elsewhere in the routine.
+</TabItem>
+</Tabs>
+
+Call `build()` for each use of a path. Each call returns an independent command with its own options.
+
+## Timeouts
+
+A timeout cancels a path command that has not finished in time. When a path command is canceled, it stops the drivetrain and drops its event triggers that have not yet run. The routine then continues with the next command.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import static org.wpilib.units.Units.Seconds;
+
+co.await(paths.build(collect).withTimeout(Seconds.of(4)));
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+paths.build(collect).withTimeout(4.0)
+```
+</TabItem>
+</Tabs>
+
+A timeout is useful when a path crosses a contested area or a field element where the robot can be blocked.
+
+## Select an Auto
+
+In WPILib 2027, autonomous routines are selected as op modes in the Driver Station. In an `OpModeRobot` project, annotate a class with `@Autonomous`. The class needs a public constructor that takes no arguments or takes the robot class.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.opmode.Autonomous;
+import org.wpilib.opmode.OpMode;
+
+@Autonomous(name = "Two Piece")
+public class TwoPieceAuto implements OpMode {
+    private final Command auto;
+
+    public TwoPieceAuto(Robot robot) {
+        auto = robot.autos.twoPiece();
+    }
+
+    @Override public void start() { Scheduler.getDefault().schedule(auto); }
+
+    @Override public void end() { Scheduler.getDefault().cancel(auto); }
+}
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.opmode.Autonomous;
+import org.wpilib.opmode.OpMode;
+
+@Autonomous(name = "Two Piece")
+public class TwoPieceAuto implements OpMode {
+    private final Command auto;
+
+    public TwoPieceAuto(Robot robot) {
+        auto = robot.autos.twoPiece();
+    }
+
+    @Override public void start() { CommandScheduler.getInstance().schedule(auto); }
+
+    @Override public void end() { CommandScheduler.getInstance().cancel(auto); }
+}
+```
+</TabItem>
+</Tabs>
+
+The op mode is constructed when it is selected in the Driver Station, `start()` runs when the robot is enabled, and `end()` runs when it is disabled. The command scheduler must still run every robot loop.
+
+In a `TimedRobot` project, schedule the routine in `autonomousInit()`, as in the [Quick Start](/getting-started/quick-start/).
+
+## End Autonomous
+
+Event commands are scheduled separately from the path and can keep running after the routine ends. When autonomous ends, cancel the commands the routine started and clear event triggers that have not yet run. If the robot code owns every running command, cancel them all:
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+Scheduler.getDefault().cancelAll();
+FollowPath.clearPendingEventTriggers();
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+CommandScheduler.getInstance().cancelAll();
+FollowPathV2.clearPendingEventTriggers();
+```
+</TabItem>
+</Tabs>
+
+## Ending Without Stopping
+
+A path normally stops the robot at its final waypoint. If the final segment has a minimum translation velocity above zero, the path finishes as soon as the robot is within the end translation tolerance and does not command zero velocity. The last velocity request stays with the drivetrain, and the next command in the routine must take control of it.
+
+:::caution
+After a path that ends without stopping, a drivetrain that holds its last request keeps moving until another command drives or stops it.
+:::
+
+## Related
+
+- [Follow a Path](/lib/follow-a-path/): path loading and command options.
+- [Event Triggers](/lib/event-triggers/): run commands at positions along a path.
+- [Alliance Flip and Mirror](/lib/alliance-flip/): run the same routine from either alliance.

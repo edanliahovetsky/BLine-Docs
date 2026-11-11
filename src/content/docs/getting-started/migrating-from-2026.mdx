@@ -1,8 +1,136 @@
 ---
-title: "Migrating from 2026"
-description: "Update a 2026 BLine project for WPILib 2027."
+title: Migrating from 2026
+description: Update a 2026 BLine project for WPILib 2027.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-<Draft covers="package rename to bline, builder argument changes, per-command pose reset, Commands v2 and v3 classes, and replacing the vendor library." />
+This page lists the changes needed to move robot code from BLine-Lib v0.9.3 (WPILib 2026) to BLine-Lib v2027.0.0-beta.3 (WPILib 2027.0.0-alpha-7). Update the robot project to WPILib 2027 first.
+
+## Summary
+
+| Area | v0.9.3 (2026) | v2027.0.0-beta.3 |
+| --- | --- | --- |
+| Vendor library | `BLine-Lib.json` | `BLine-Lib-2027.json` |
+| Package | `frc.robot.lib.BLine` | `bline.path`, `bline.commands`, `bline.following`, `bline.field` |
+| Commands v2 command | `FollowPath` | `FollowPathV2` |
+| Commands v3 command | — | `FollowPath` |
+| Composition helpers | `BLineCommands` | `BLineCommandsV2` (Commands v2 only) |
+| Builder arguments | Drive subsystem, pose, velocity, output, 3 controllers | Drive type, drive requirement, pose, **pose reset**, velocity, output, 3 controllers |
+| Velocity type | `ChassisSpeeds` | `ChassisVelocities` |
+| Pose reset | `builder.withPoseReset(drive::resetPose)` | `command.withPoseReset()` |
+| Mirroring | `builder.withShouldMirror(...)` | `command.withShouldMirror(...)` |
+| Flip supplier type | `Supplier<Boolean>` | `BooleanSupplier` |
+| Projection handoffs | `withTRatioBasedTranslationHandoffs(true)` | `HandoffMode.PROGRESS` on the target, path, or project |
+| Rate limiter | `ChassisRateLimiter` | `bline.following.HolonomicRateLimiter` |
+| JSON parsing | `JsonUtils` | `new Path(name)`, `Path.fromJson(...)` |
+
+## Migrate a Project
+
+<Steps>
+
+1. **Replace the vendor library.** Delete `vendordeps/BLine-Lib.json`. Install `BLine-Lib-2027.json` as described in [Installation](/getting-started/installation/#install-bline-lib).
+
+2. **Update imports.** Replace imports from `frc.robot.lib.BLine` with the new packages:
+
+    | Package | Classes |
+    | --- | --- |
+    | `bline.path` | `Path` and its elements and constraints, `HandoffMode`, `DriveDirection`, `ProjectDefaults` |
+    | `bline.commands` | `FollowPath`, `FollowPathV2`, `BLineCommandsV2` |
+    | `bline.following` | `DriveType`, `HolonomicRateLimiter`, `TankRateLimiter` |
+    | `bline.field` | `BLineField`, `FlippingUtil` |
+
+3. **Choose the command class.** In 2026, `FollowPath` was a Commands v2 command. In 2027, `FollowPath` is the Commands v3 command. A Commands v2 project must rename `FollowPath` to `FollowPathV2` everywhere, including `registerEventTrigger`, `clearPendingEventTriggers`, and the logging setters. Event triggers registered on one class are not run by the other.
+
+4. **Update the builder.** Add the drive type as the first argument and the pose-reset callback after the pose supplier. Change `ChassisSpeeds` callbacks to `ChassisVelocities`.
+
+5. **Move per-command options.** Remove `withPoseReset(...)` and `withShouldMirror(...)` from the builder. Call `withPoseReset()` and `withShouldMirror(...)` on each command that needs them.
+
+6. **Replace composition helpers.** Commands v2 projects replace `BLineCommands` with `BLineCommandsV2`. Commands v3 projects await each path in a `Command.noRequirements` routine. See [Build an Auto](/lib/build-an-auto/).
+
+7. **Build and test.** Run `./gradlew build`, then run the first path at low speed as in the [Quick Start](/getting-started/quick-start/).
+
+</Steps>
+
+## Code Changes
+
+### Builder
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```diff lang="java"
+-import frc.robot.lib.BLine.FollowPath;
++import bline.commands.FollowPath;
++import bline.following.DriveType;
+
+ var paths = new FollowPath.Builder(
+-    drive,
++    DriveType.SWERVE,
++    drive,                     // Mechanism
+     drive::getPose,
++    drive::resetPose,
+     drive::getMeasuredRobotRelativeVelocity,
+     drive::driveRobotRelative,
+     translation, rotation, crossTrack
+-).withDefaultShouldFlip()
+- .withPoseReset(drive::resetPose);
++).withDefaultShouldFlip();
+```
+</TabItem>
+<TabItem label="Commands v2">
+```diff lang="java"
+-import frc.robot.lib.BLine.FollowPath;
++import bline.commands.FollowPathV2;
++import bline.following.DriveType;
+
+-var paths = new FollowPath.Builder(
+-    drive,
++var paths = new FollowPathV2.Builder(
++    DriveType.SWERVE,
++    drive,                     // Subsystem
+     drive::getPose,
++    drive::resetPose,
+     drive::getMeasuredRobotRelativeVelocity,
+     drive::driveRobotRelative,
+     translation, rotation, crossTrack
+-).withDefaultShouldFlip()
+- .withPoseReset(drive::resetPose);
++).withDefaultShouldFlip();
+```
+</TabItem>
+</Tabs>
+
+Use `DriveType.MECANUM` or `DriveType.TANK` for those drivetrains. The three controllers must be separate `PIDController` instances.
+
+### Pose Reset
+
+In 2026, pose reset was a builder setting, and a no-op consumer was set to turn it off for later paths. In 2027, pose reset is off by default and is enabled per command:
+
+```diff lang="java"
+-Command first = paths.withPoseReset(drive::resetPose).build(leave);
+-paths.withPoseReset(pose -> {});
+-Command second = paths.build(collect);
++Command first = paths.build(leave).withPoseReset();
++Command second = paths.build(collect);
+```
+
+### Handoff Mode
+
+```diff lang="java"
+-paths.withTRatioBasedTranslationHandoffs(true);
++Path.setDefaultHandoffMode(HandoffMode.PROGRESS);
+```
+
+`Path.setDefaultHandoffMode()` sets the project default. The **Progress** handoff mode can also be set per path or per target in BLine Web, and is saved in the path files.
+
+## Behavior Changes
+
+- All three controllers are reset each time a path command starts. In 2026, the cross-track controller was not reset between commands.
+- `Path.getStartPose()` throws for a path without an authored start. Use `getAuthoredStartPose()`, which returns an `Optional`. See [Current-Pose Starts](/lib/follow-a-path/#current-pose-starts).
+- Passing `null` to a logging setter turns that callback off.
+- Telemetry can also be sent to a WPILib `TelemetryTable` with `withTelemetry()`. See [Logging](/lib/logging/).
+
+## Related
+
+- [Getting Started with BLine-Lib](/lib/getting-started/): the 2027 builder arguments.
+- [Versions](/reference/versions/): supported WPILib and BLine versions.

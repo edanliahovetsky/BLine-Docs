@@ -52,7 +52,7 @@ var auto = BLineCommandsV2.sequence(
 
 ## Ending Event Commands
 
-Event commands are not canceled when the path ends or is canceled. Cancel them when autonomous ends, for example in `teleopInit()` and `disabledInit()`.
+An event command that has already started keeps running after the path ends or is canceled. Canceling the path also drops events it has reached but not yet started. When autonomous ends, cancel running event commands and call `clearPendingEventTriggers()`, for example in `teleopInit()` and `disabledInit()`. See [Build an Auto](/lib/build-an-auto/#end-autonomous).
 
 :::caution
 An event command that keeps running into teleop can hold a subsystem that the driver needs.

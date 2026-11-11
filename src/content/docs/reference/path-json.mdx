@@ -1,8 +1,163 @@
 ---
-title: "Path JSON"
-description: "The format of path files."
+title: Path JSON
+description: Every field of a BLine path file, with its type, unit, and default.
 ---
 
-import Draft from '../../../components/Draft.astro';
+A path file is a JSON file that describes one path: its ordered elements, its constraints, and its handoff and tank settings. BLine Web v1.0.0 writes one file per path to `autos/paths/<name>.json` when a project is exported. BLine-Lib loads it with `new Path("<name>")`.
 
-<Draft covers="every field in a path file with its unit." />
+The fields below are the ones BLine Web writes and BLine-Lib v2027.0.0-beta.3 reads. Coordinates are in blue alliance field coordinates. See [Alliance Flip and Mirror](/lib/alliance-flip/).
+
+## Top Level
+
+| Key | Type | Unit | Required / Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `path_elements` | array | — | Required | Ordered list of elements. The last element must be a `waypoint` or `translation`. |
+| `constraints` | object | — | Optional | Path constraints. See [Constraints](#constraints). Missing values use [config.json](/reference/config-json/). |
+| `handoff_mode` | string | — | Optional; inherits from `config.json` | `"radius"` or `"progress"`. Applies to every translation target that does not set its own mode. |
+| `tank_drive_direction` | string | — | Optional; `"forward"` | `"forward"` or `"backward"`. Used only by `DriveType.TANK`. Any other value is a load error. |
+
+## Elements
+
+Every element has a `type` key. An unknown `type` is a load error.
+
+### Waypoint
+
+`"type": "waypoint"` sets a position and a heading at the same point.
+
+| Key | Type | Unit | Required / Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `translation_target` | object | — | Required | Position fields, the same as a [translation target](#translation-target) without `type`. |
+| `rotation_target.rotation_radians` | number | rad | Required | Robot heading at the waypoint. |
+| `rotation_target.profiled_rotation` | boolean | — | Optional; `false` | `true` changes the heading gradually from the previous heading target. `false` targets this heading immediately. BLine Web always writes this key. |
+
+A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoint's position.
+
+### Translation Target
+
+`"type": "translation"` sets a position without a heading.
+
+| Key | Type | Unit | Required / Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `x_meters` | number | m | Required | Field X coordinate. |
+| `y_meters` | number | m | Required | Field Y coordinate. |
+| `intermediate_handoff_radius_meters` | number | m | Optional; `config.json` default | Handoff distance for this target. Must be 0 or greater. Not used on the final target. |
+| `handoff_mode` | string | — | Optional; path or project default | `"radius"` or `"progress"` for this target. |
+
+### Rotation Target
+
+`"type": "rotation"` sets a heading partway along a segment. The segment runs from the previous translation target, or the robot's starting position, to the next translation target.
+
+| Key | Type | Unit | Required / Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `rotation_radians` | number | rad | Required | Robot heading. |
+| `t_ratio` | number | 0–1 | Optional; `0.5` | Position along the segment: `0` is the segment start, `1` is its end. |
+| `profiled_rotation` | boolean | — | Optional; `false` | Same as in a waypoint. BLine Web always writes this key. |
+
+### Event Trigger
+
+`"type": "event_trigger"` runs a registered command when the robot reaches a position along a segment. See [Event Triggers](/lib/event-triggers/).
+
+| Key | Type | Unit | Required / Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `lib_key` | string | — | Required | Key registered with `registerEventTrigger`. Case-sensitive. |
+| `t_ratio` | number | 0–1 | Optional; `0.5` | Position along the segment, measured the same way as a rotation target. |
+
+## Constraints
+
+The `constraints` object holds the path's own limits. A missing key uses the project default from `config.json`.
+
+| Key | Type | Unit | Meaning |
+| --- | --- | --- | --- |
+| `max_velocity_meters_per_sec` | ranged array | m/s | Maximum translation speed. |
+| `max_acceleration_meters_per_sec2` | ranged array | m/s² | Maximum translation acceleration. |
+| `min_velocity_meters_per_sec` | ranged array | m/s | Minimum translation speed. Default `0`. |
+| `max_velocity_deg_per_sec` | ranged array | deg/s | Maximum rotation speed. |
+| `max_acceleration_deg_per_sec2` | ranged array | deg/s² | Maximum rotation acceleration. |
+| `min_velocity_deg_per_sec` | ranged array | deg/s | Minimum rotation speed. Default `0`. |
+| `end_translation_tolerance_meters` | number | m | Position tolerance at the end of the path. Must be positive. |
+| `end_rotation_tolerance_deg` | number | deg | Heading tolerance at the end of the path. Must be positive. |
+
+The six velocity and acceleration keys must be arrays. Each entry applies one value to an inclusive range of ordinals:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `value` | number | Constraint value, in the unit of its key. |
+| `start_ordinal` | integer | First ordinal in the range. |
+| `end_ordinal` | integer | Last ordinal in the range. |
+
+Ordinals are zero-based and count only some elements:
+
+- **Translation ordinals** (`*_meters_per_sec*` keys) count waypoints and translation targets.
+- **Rotation ordinals** (`*_deg_per_sec*` keys) count waypoints and rotation targets.
+
+Event triggers have no ordinal. If ranges overlap, the first matching entry in the array is used. An ordinal that no entry covers uses the project default. If a minimum is greater than the maximum at the same ordinal, BLine-Lib logs a warning, uses the project default maximum, and ignores the minimum.
+
+A positive `min_velocity_meters_per_sec` on the final translation ordinal makes the path end without stopping. See [Library Details](/reference/library/#path-end).
+
+## Editor Keys
+
+BLine Web also writes these keys to record how a value was created. BLine-Lib ignores them.
+
+| Key | Location | Meaning |
+| --- | --- | --- |
+| `handoff_radius_source` | Translation target | `"auto"` when the handoff distance is generated rather than set manually. |
+| `source` | Ranged constraint entry | `"auto_velocity"` when the range is generated rather than set manually. |
+
+## Example
+
+A path that drives 1 meter in +X at 0.5 m/s and runs the `arrived` event at the end of the segment:
+
+```json title="autos/paths/first-path.json"
+{
+  "path_elements": [
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 1.0,
+        "y_meters": 1.0
+      },
+      "rotation_target": {
+        "rotation_radians": 0.0,
+        "profiled_rotation": true
+      }
+    },
+    {
+      "type": "event_trigger",
+      "t_ratio": 1.0,
+      "lib_key": "arrived"
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 2.0,
+        "y_meters": 1.0
+      },
+      "rotation_target": {
+        "rotation_radians": 0.0,
+        "profiled_rotation": true
+      }
+    }
+  ],
+  "tank_drive_direction": "forward",
+  "constraints": {
+    "max_velocity_meters_per_sec": [
+      { "value": 0.5, "start_ordinal": 0, "end_ordinal": 1 }
+    ],
+    "max_acceleration_meters_per_sec2": [
+      { "value": 0.5, "start_ordinal": 0, "end_ordinal": 1 }
+    ],
+    "end_translation_tolerance_meters": 0.05,
+    "end_rotation_tolerance_deg": 3.0
+  }
+}
+```
+
+## Load Errors
+
+BLine-Lib throws an `IllegalArgumentException` when a file cannot be read or a present field has the wrong type. The message names the file and the element or field, for example `first-path.json: element 2.lib_key must be a string`. Elements are numbered from 1 in these messages. Loading a path also reads `config.json` from the same folder; a missing `config.json` fails the load.
+
+## Related
+
+- [Config JSON](/reference/config-json/): project defaults.
+- [Constraints](/web/constraints/): editing constraints in BLine Web.
+- [Library Details](/reference/library/): how BLine-Lib follows these fields.

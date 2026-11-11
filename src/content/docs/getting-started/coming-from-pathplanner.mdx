@@ -1,8 +1,50 @@
 ---
 title: "Coming from PathPlanner"
-description: "Equivalent BLine features for PathPlanner users."
+description: "BLine equivalents of PathPlanner concepts, and the main differences between the two."
 ---
 
-import Draft from '../../../components/Draft.astro';
+This page maps PathPlanner concepts to their BLine equivalents for teams that have used PathPlanner. Both tools have a visual editor and a robot library; most PathPlanner concepts have a direct counterpart in BLine.
 
-<Draft covers="a table mapping PathPlanner concepts (AutoBuilder, named commands, event markers, constraint zones, autos) to BLine equivalents." />
+## Concept Mapping
+
+| PathPlanner | BLine | See |
+| --- | --- | --- |
+| `AutoBuilder.configure(...)` | `FollowPath.Builder` (Commands v3) or `FollowPathV2.Builder` (Commands v2), created with the drivetrain callbacks and three PID controllers | [Getting Started](/lib/getting-started/) |
+| `PathPlannerPath.fromPathFile("name")` and `AutoBuilder.followPath(path)` | `paths.build(new Path("name"))` | [Follow a Path](/lib/follow-a-path/) |
+| `NamedCommands.registerCommand(...)` | `FollowPath.registerEventTrigger(...)` or `FollowPathV2.registerEventTrigger(...)` | [Event Triggers](/lib/event-triggers/) |
+| Event markers | Event triggers, each with a **Lib Key** and a position along one segment | [Event Triggers](/lib/event-triggers/) |
+| Constraint zones | Ranged constraints, which cover a range of path elements | [Constraints](/web/constraints/#ranged-constraints) |
+| Global constraints | **Path Defaults**, saved in `config.json` | [Settings](/web/settings/#path-defaults) |
+| Rotation targets | Rotation targets, placed at a position along a segment | [Editing Paths](/web/editing-paths/#rotation-targets) |
+| Ideal starting state | The start waypoint; `withPoseReset()` resets the robot pose to it | [Follow a Path](/lib/follow-a-path/) |
+| Linked waypoints | Linked elements | [Path Groups and Linking](/web/path-groups/#linked-elements) |
+| Autos (`.auto` files, `PathPlannerAuto`) | Java command sequences of path commands and other commands | [Build an Auto](/lib/build-an-auto/) |
+| Path files (`deploy/pathplanner/paths/*.path`) | Path files (`deploy/autos/paths/*.json`) | [Projects and Files](/web/projects/#the-autos-folder) |
+| `RobotConfig` | The `DriveType` passed to the builder, and measured velocity and acceleration limits in **Path Defaults** | [Settings](/web/settings/#path-defaults) |
+| `shouldFlipPath` supplier | `withDefaultShouldFlip()` or `withShouldFlip(...)` on the builder | [Alliance Flip and Mirror](/lib/alliance-flip/) |
+| Reversed (differential drive) | Tank driving direction, set with the buttons beside playback | [Settings](/web/settings/#robot) |
+
+## Key Differences
+
+### Path Shape
+
+PathPlanner paths are Bézier splines shaped by anchor and control points. BLine paths are polylines: straight segments between translation targets and waypoints. The robot does not stop at intermediate targets. When it comes within a target's **handoff radius**, BLine-Lib switches to the next target and the robot begins its turn. A larger handoff radius starts the turn earlier.
+
+BLine-Lib does not generate a trajectory. On each loop, it commands a velocity toward the current target, limited by the path's velocity and acceleration constraints. See [How BLine Works](/getting-started/how-bline-works/).
+
+### Constraints
+
+PathPlanner constraint zones cover a range of waypoint-relative positions. BLine ranged constraints cover a range of element ordinals, so each limit applies while the robot drives toward specific elements. **Generate** in BLine Web suggests handoff radii and velocity caps for a path, which can then be adjusted by hand. See [Constraints](/web/constraints/).
+
+BLine does not use robot mass, moment of inertia, or module configuration. Set **Path Defaults** to the robot's measured limits, then [tune](/lib/tuning/) the controllers.
+
+### Autos
+
+BLine has no auto files. An autonomous routine is a Java command that runs path commands in sequence with other commands. Event triggers are registered in robot code, and the Lib Key in each path must match a registered key. See [Build an Auto](/lib/build-an-auto/).
+
+Event commands are scheduled independently of the path command. When a path ends, BLine-Lib does not cancel the event commands it started. See [Event Triggers](/lib/event-triggers/#ending-event-commands).
+
+## Next Steps
+
+- [Quick Start](/getting-started/quick-start/): create and follow a first path.
+- [Lessons](/web/lessons/): interactive lessons in BLine Web.

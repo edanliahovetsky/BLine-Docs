@@ -1,8 +1,56 @@
 ---
-title: "Versions"
-description: "Compatible BLine Web and BLine-Lib versions."
+title: Versions
+description: Compatible BLine-Lib, WPILib, Java, and BLine Web versions.
 ---
 
-import Draft from '../../../components/Draft.astro';
+This page lists the BLine-Lib releases documented on this site and the WPILib, Java, and BLine Web versions each one works with. This documentation describes the 2027 beta.
 
-<Draft covers="the version compatibility table and changes in 2027." />
+## Compatibility
+
+| BLine-Lib | WPILib | Java | BLine Web | Root package |
+| --- | --- | --- | --- | --- |
+| `v2027.0.0-beta.3` | `2027.0.0-alpha-7` | 25 | v1.0.0 | `bline` |
+| `v0.9.3` (2026) | 2026 (built against `2026.1.1`) | 17 | v1.0.0 | `frc.robot.lib.BLine` |
+
+BLine Web v1.0.0 is hosted at [bline.run](https://bline.run/). It exports paths for both library lines. BLine-Lib v0.9.3 ignores the `handoff_mode` and `tank_drive_direction` path settings, which require the 2027 library.
+
+The 2027 beta is tested against WPILib `2027.0.0-alpha-7` only. Later WPILib alphas are not supported until they are tested.
+
+## Vendor Dependency URLs
+
+Install the URL for the robot project's WPILib year with **WPILib: Manage Vendor Libraries → Install new libraries (online)**. Keep only one BLine vendor dependency in a project.
+
+| BLine-Lib | Vendor dependency URL |
+| --- | --- |
+| `v2027.0.0-beta.3` | `https://raw.githubusercontent.com/edanliahovetsky/BLine-Lib/wpilib-2027/BLine-Lib-2027.json` |
+| `v0.9.3` | `https://bline-metrics.edan-liahovetsky.workers.dev/vendor/BLine-Lib.json` |
+
+Both vendor files resolve `com.github.edanliahovetsky:BLine-Lib` from JitPack. See [Installation](/getting-started/installation/).
+
+## Changes in 2027
+
+The 2027 beta changes the library API. See [Migrating from 2026](/getting-started/migrating-from-2026/) for the steps.
+
+- **Package.** The root package is `bline`, split into `bline.path`, `bline.commands`, `bline.following`, and `bline.field`. The 2026 package was `frc.robot.lib.BLine`.
+- **Command frameworks.** `FollowPath` uses Commands v3 and a `Mechanism`. `FollowPathV2` uses Commands v2 and a `Subsystem`. `BLineCommands` is now `BLineCommandsV2`.
+- **Builder.** The builder constructor takes a `DriveType` and a pose reset callback, and uses WPILib's `ChassisVelocities`.
+- **Tank drive.** `DriveType.TANK` supports differential drivetrains. Tank paths can be driven forward or backward.
+- **Per-command options.** `withPoseReset()` and `withShouldMirror(...)` are set on each command, not on the builder.
+- **Handoff modes.** Each path, translation target, or project can use `radius` or `progress` handoffs. This replaces the builder's `withTRatioBasedTranslationHandoffs(...)`.
+- **Current-pose starts.** A path with one destination, or one that begins with a rotation target or event trigger, starts at the robot's measured pose.
+- **Rolling ends.** A positive minimum velocity at the final translation target ends the path without stopping.
+- **Events.** Reached events are dispatched by the command scheduler, normally on the next cycle, instead of inside the path command.
+- **Controllers.** The translation, rotation, and cross-track controllers are reset each time a path starts.
+- **Constraint presets.** `PathConstraints.inRange(...)` and `PathConstraints.combine(...)` build ranged constraints in Java.
+- **Telemetry.** `withTelemetry(table)` sends path telemetry to a WPILib `TelemetryTable`.
+- **Removed and renamed.** `JsonUtils` is removed; load and edit paths with `Path`. `ChassisRateLimiter` is now `HolonomicRateLimiter`.
+
+:::note
+Releases up to `v2027.0.0-beta.2` used the `frc.robot.lib.BLine` package. With an `OpModeRobot`, that package caused a `NoClassDefFoundError` for the unused command framework at startup. Update to beta.3 and replace `frc.robot.lib.BLine.` with `bline.` in imports.
+:::
+
+## Related
+
+- [Installation](/getting-started/installation/)
+- [Migrating from 2026](/getting-started/migrating-from-2026/)
+- [BLine-Lib releases](https://github.com/edanliahovetsky/BLine-Lib/releases)

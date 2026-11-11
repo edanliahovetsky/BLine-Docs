@@ -46,4 +46,4 @@ To check the frames, face the robot away from the blue alliance wall and push it
 
 ## Field Symmetry
 
-`FlippingUtil` defines the field dimensions and symmetry used for flipping. The default is rotational symmetry.
+Paths are flipped with rotational symmetry about the center of the field: a point at (x, y) moves to (`fieldSizeX` − x, `fieldSizeY` − y). The field size comes from `FlippingUtil.fieldSizeX` and `FlippingUtil.fieldSizeY`, which default to 16.54 m and 8.07 m. `FlippingUtil.symmetryType` does not change how paths are flipped.

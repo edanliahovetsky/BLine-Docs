@@ -1,8 +1,69 @@
 ---
-title: "Config JSON"
-description: "The format of config.json."
+title: Config JSON
+description: Every field of config.json, with its unit and default.
 ---
 
-import Draft from '../../../components/Draft.astro';
+`config.json` is the file that holds a project's default path constraints. BLine Web v1.0.0 writes it to `autos/config.json` when a project is exported. BLine-Lib reads it each time a path is loaded and uses its values for any setting that a path file does not set.
 
-<Draft covers="every field in config.json with its unit and default." />
+The values are edited in BLine Web under **File → Settings → Path Defaults**.
+
+## Fields
+
+All fields are inside a `kinematic_constraints` object.
+
+| Key | Type | Unit | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `default_max_velocity_meters_per_sec` | number | m/s | `4.5` | Maximum translation speed. **Default Max Velocity (m/s)**. |
+| `default_max_acceleration_meters_per_sec2` | number | m/s² | `12` | Maximum translation acceleration. **Default Max Accel (m/s2)**. |
+| `default_intermediate_handoff_radius_meters` | number | m | `0.45` | Handoff distance for translation targets that do not set their own. **Default Handoff Distance (m)**. |
+| `default_handoff_mode` | string | — | `"radius"` | `"radius"` or `"progress"`. Used by paths and targets that do not set a mode. **Default Handoff Mode**. |
+| `default_max_velocity_deg_per_sec` | number | deg/s | `720` | Maximum rotation speed. **Default Max Rot Vel (deg/s)**. |
+| `default_max_acceleration_deg_per_sec2` | number | deg/s² | `1500` | Maximum rotation acceleration. **Default Max Rot Accel (deg/s2)**. |
+| `default_end_translation_tolerance_meters` | number | m | `0.03` | Position tolerance at the end of a path. **End Translation Tolerance (m)**. |
+| `default_end_rotation_tolerance_deg` | number | deg | `2` | Heading tolerance at the end of a path. **End Rotation Tolerance (deg)**. |
+
+The Default column lists the values in a new BLine Web project. BLine Web omits `default_handoff_mode` until it is set; BLine-Lib then uses `"radius"`.
+
+Velocity, acceleration, and tolerance values must be finite and positive. The handoff distance must be 0 or greater. An invalid value stops a path from running; the path command logs a warning that starts with `FollowPath:` and ends.
+
+## Missing Fields
+
+If a field is missing, BLine-Lib prints a message and uses a fallback value. The fallbacks match the BLine Web defaults except for two fields:
+
+| Key | BLine-Lib fallback |
+| --- | --- |
+| `default_max_acceleration_meters_per_sec2` | `7.0` |
+| `default_intermediate_handoff_radius_meters` | `0.2` |
+
+A missing `config.json` is an error: `new Path(...)` throws an `IllegalArgumentException` that names `config.json`.
+
+## Shared Defaults
+
+The values from `config.json` are shared by every path in the robot program. Loading a path installs the defaults from that path's folder. Each path command reads the installed defaults when it starts. To read or install defaults without loading a path, use `Path.loadProjectDefaults(autosDirectory)` and `Path.setProjectDefaults(defaults)`.
+
+## Example
+
+```json title="autos/config.json"
+{
+  "kinematic_constraints": {
+    "default_handoff_mode": "radius",
+    "default_max_velocity_meters_per_sec": 0.5,
+    "default_max_acceleration_meters_per_sec2": 0.5,
+    "default_max_velocity_deg_per_sec": 90.0,
+    "default_max_acceleration_deg_per_sec2": 180.0,
+    "default_end_translation_tolerance_meters": 0.05,
+    "default_end_rotation_tolerance_deg": 3.0,
+    "default_intermediate_handoff_radius_meters": 0.2
+  }
+}
+```
+
+## project.json
+
+An exported autos folder also contains `project.json`. It stores editor data such as path names, groups, linked elements, robot size, and event keys. BLine-Lib does not read it. Keep it with the autos folder so BLine Web can reopen the project.
+
+## Related
+
+- [Path JSON](/reference/path-json/): per-path values that override these defaults.
+- [Settings](/web/settings/): all BLine Web settings.
+- [Library Details](/reference/library/#handoffs): how handoff settings are resolved.

@@ -1,8 +1,82 @@
 ---
-title: "Tuning"
-description: "Tune the translation, rotation, and cross-track controllers."
+title: Tuning
+description: Tune the translation, rotation, and cross-track controllers.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Steps } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="what each controller does, tuning order, test paths, and a symptom table." />
+Tuning sets the gains of the three `PIDController` instances passed to the builder. Tune them once for the robot, at the velocity and acceleration used in competition paths. Path-specific motion is then shaped with constraints in BLine Web, not with gains.
+
+## Controllers
+
+| Controller | Input | Output |
+| --- | --- | --- |
+| Translation | Distance remaining along the path, in meters | Speed toward the active target, in m/s |
+| Rotation | Heading error to the target heading, in radians | Angular velocity, in rad/s |
+| Cross-track | Sideways distance from the active segment, in meters | Sideways correction toward the segment, in m/s |
+
+The translation output is clamped to the active maximum velocity. BLine-Lib then adds the cross-track correction and applies the velocity and acceleration constraints to the combined request before sending it to the drivetrain. Because the constraints are applied after the controllers, the same gains respond differently under different constraints.
+
+BLine-Lib enables continuous input on the rotation controller and resets all three controllers each time a path command starts. Gains, integral settings, and the controller period are not changed.
+
+## Before Tuning
+
+- Check the coordinate frames as described in [Alliance Flip and Mirror](/lib/alliance-flip/#coordinate-frames). A wrong frame cannot be fixed with gains.
+- Confirm that the velocity supplier returns measured velocity, not the last commanded velocity.
+- Set up [logging](/lib/logging/) and log the drivetrain's measured speed and heading next to the BLine keys.
+- Set test paths to the maximum velocity and acceleration used in competition paths. Leave minimum velocities at zero.
+- Start with P only. Set I and D to zero.
+
+### Odometry-Only Robots
+
+BLine works with odometry alone. Wheel slip causes odometry to drift, so keep the maximum acceleration modest and tune at that acceleration. Lowering the acceleration after tuning changes how the robot approaches the end of a path and may require retuning.
+
+## Tune the Controllers
+
+<Steps>
+
+1. **Tune translation.** Create a straight path about 5 meters long with equal start and end headings. Set rotation and cross-track P to zero for this test.
+
+    With P only, the translation request equals P times the remaining distance. The request stays at the maximum velocity until about *max velocity ÷ P* meters remain, then decreases toward the end. For example, with P = 2 and a 4 m/s maximum, the robot starts slowing 2 meters from the end.
+
+    Plot `remainingPathDistanceMeters`, `rawTranslationControllerOutput`, `translationControllerOutput`, and the measured speed. Increase P until the robot reaches the end without a long, slow approach. Reduce P if it overshoots and returns.
+
+2. **Tune rotation.** Restore the translation gain. Use the same straight path with an end heading of 90°.
+
+    Plot `targetRotationDeg`, the measured heading, `rotationPidOutputRadPerSec`, and `outputOmegaRadPerSec`. Increase P until the heading follows the target without lag. Reduce P if the heading overshoots or oscillates. Repeat with an end heading near 180° to check wraparound.
+
+3. **Tune cross-track.** Restore the rotation gain. Create one long straight segment. Place the robot about 0.25 meters to one side of the segment, parallel to it, and run the path without `withPoseReset()` so the offset is measured.
+
+    Plot `crossTrackError` and `crossTrackControllerOutput`. Increase P until the error returns to zero within the segment. Reduce P if the robot crosses the line repeatedly. Repeat from the other side.
+
+</Steps>
+
+After the controllers are tuned, test the paths used in competition and adjust their constraints in BLine Web.
+
+<Lesson id="path-tuning" title="Path Tuning" min={6} />
+
+## Symptoms and Fixes
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Robot drives the wrong direction or spirals | Coordinate frame error | Check the [coordinate frames](/lib/alliance-flip/#coordinate-frames). Do not change gains. |
+| Robot slows down far from the end and creeps in | Translation P too low | Increase translation P. |
+| Robot overshoots the end and drives back | Translation P too high, acceleration too low to slow down in time, or a noisy pose | Reduce translation P. Compare commanded and measured speed. |
+| Heading lags behind the target | Rotation P too low, or rotation velocity and acceleration limits | Increase rotation P. Check the rotation constraints. |
+| Heading overshoots or oscillates | Rotation P too high | Reduce rotation P. |
+| Robot weaves across the path | Cross-track P too high | Reduce cross-track P. |
+| Robot drifts off long segments | Cross-track P too low, or odometry drift | Increase cross-track P. Check the pose against the field. |
+| Robot circles an intermediate target | Handoff radius too small for the approach speed | Increase the [handoff radius](/web/editing-paths/#handoffs), lower the maximum velocity before the target, or use the **Progress** handoff mode. |
+| Command does not finish | End tolerances smaller than pose noise | Check `finishedTranslationAtSetpoint` and `finishedRotationAtSetpoint`. Increase the end tolerances. |
+| Odometry drifts during autonomous | Wheel slip | Lower the maximum acceleration. |
+
+:::note
+A path finishes when the robot is within the end translation and rotation tolerances. It does not wait for the robot's velocity to reach zero. Test endpoints at full speed.
+:::
+
+## Related
+
+- [How BLine Works](/getting-started/how-bline-works/): how the controllers combine.
+- [Constraints](/web/constraints/): velocity and acceleration limits in BLine Web.
+- [Logging](/lib/logging/): all logged keys.

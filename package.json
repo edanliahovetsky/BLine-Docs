@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:archive": "mkdocs build -f mkdocs.archive.yml -d dist/archive/2026",
+    "build:all": "astro build && npm run build:archive"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.10",

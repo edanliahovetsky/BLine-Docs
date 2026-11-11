@@ -1,0 +1,66 @@
+---
+import { stats, montage, banners, quotes } from '../../data/teams';
+import '../../styles/home.css';
+---
+<div class="bl-teamspage not-content">
+  <figure class="bl-montage">
+    <video
+      muted loop playsinline preload="none" data-clip="lazy" data-montage
+      poster="/media/teams.webp" width="1280" height="720"
+      aria-label="2026 FIRST Championship footage of seven teams running BLine in autonomous"
+    >
+      <source src="/media/teams.mp4" type="video/mp4" />
+    </video>
+    <figcaption><b data-montage-team>Team {montage[0].team}</b><span data-montage-where>{montage[0].where} · 2026 FIRST Championship</span></figcaption>
+  </figure>
+
+  <dl class="bl-stats">
+    {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+  </dl>
+
+  <h2 id="what-teams-say">What teams say</h2>
+  <p class="bl-sub">From public posts in the BLine thread on Chief Delphi.</p>
+  <div class="bl-quotegrid">
+    {quotes.map((q) => (
+      <figure class="bl-quote">
+        <blockquote>“{q.text}”</blockquote>
+        <figcaption>
+          <b>{q.team}</b> {q.name}<span>{q.role} · <a href={q.href} target="_blank" rel="noopener">Post ↗</a></span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <h2 id="banners">2026 blue banners</h2>
+  <p class="bl-sub">Blue banners won in 2026 by teams running BLine.</p>
+  <ul class="bl-banners">
+    {banners.map((b) => (
+      <li class="bl-banner">
+        <span class="bl-banner__team">{b.team}</span>
+        <span class="bl-banner__award">{b.award}</span>
+        <span class="bl-banner__event">2026 {b.event}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import './clips.ts';
+  import { montage } from '../../data/teams';
+  const v = document.querySelector<HTMLVideoElement>('video[data-montage]');
+  const team = document.querySelector('[data-montage-team]');
+  const where = document.querySelector('[data-montage-where]');
+  let shown = 0;
+  const update = () => {
+    if (!v || !team || !where) return;
+    const k = Math.min(montage.length - 1, Math.max(0, Math.floor(v.currentTime / 1.6 + 1e-3)));
+    if (k !== shown) {
+      shown = k;
+      team.textContent = `Team ${montage[k].team}`;
+      where.textContent = `${montage[k].where} · 2026 FIRST Championship`;
+    }
+    if (!v.paused) requestAnimationFrame(update);
+  };
+  v?.addEventListener('play', () => requestAnimationFrame(update));
+  v?.addEventListener('seeked', update);
+</script>

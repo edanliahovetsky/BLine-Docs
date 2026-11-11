@@ -108,3 +108,13 @@
 .card { padding: 1rem 1.2rem !important; }
 .card .title { font-size: var(--sl-text-lg) !important; }
 .card .body { font-size: var(--sl-text-sm); }
+
+/* Sidebar: subtle current-page highlight. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}

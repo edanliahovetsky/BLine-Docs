@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% block announce %}
+{% if config.extra.archive %}
+You are viewing the archived 2026 documentation for WPILib 2026. <a href="/"><strong>Go to the current documentation</strong></a>.
+{% endif %}
+{% endblock %}
+
 {% block extrahead %}
 <style>
   /* Custom header links */

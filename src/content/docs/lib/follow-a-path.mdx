@@ -1,8 +1,159 @@
 ---
-title: "Follow a Path"
-description: "Load a path file and create a path-following command."
+title: Follow a Path
+description: Load a path file and create a path-following command.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="new Path(name), withPoseReset, current-pose starts, and building paths in Java." />
+In BLine-Lib, a path is followed by loading it as a `Path` and passing it to the builder's `build()` method. `build()` returns a new command each time it is called. This page assumes a builder named `paths` has been created as described in [Getting Started](/lib/getting-started/).
+
+## Load a Path File
+
+`new Path("score")` loads `deploy/autos/paths/score.json` and the project defaults in `deploy/autos/config.json`.
+
+```java
+import bline.path.Path;
+
+Path score = new Path("score");
+```
+
+A missing or malformed file throws an `IllegalArgumentException` that names the file. Load paths during robot initialization so these errors appear before the match.
+
+To load from another folder, pass the folder that contains `config.json` and `paths/`:
+
+```java
+Path score = new Path(new File(Filesystem.getDeployDirectory(), "other-autos"), "score");
+```
+
+`Path.fromJson(json, null)` loads a path from JSON text. Passing `null` uses the project defaults from `config.json`.
+
+## Create the Command
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import bline.commands.FollowPath;
+
+FollowPath follow = paths.build(score);
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+import bline.commands.FollowPathV2;
+
+FollowPathV2 follow = paths.build(score);
+```
+</TabItem>
+</Tabs>
+
+The following options apply only to the command they are called on. Each returns the command, so keep the returned value.
+
+| Method | Effect |
+| --- | --- |
+| `withPoseReset()` | Resets odometry to the path's start each time the command runs. Off by default. |
+| `withShouldFlip(BooleanSupplier)` | Overrides the builder's flip policy for this command. See [Alliance Flip and Mirror](/lib/alliance-flip/). |
+| `withShouldMirror(BooleanSupplier)` | Mirrors this command's path when the supplier returns `true`. |
+| `withTankDriveDirection(DriveDirection)` | Overrides the path's saved tank driving direction. Tank drive only. |
+
+Each time the command starts, it copies the current `Path`, applies flip and mirror, and then resets the pose if requested. Changes to a `Path` object affect the next run of a command, not a run in progress. Path files are not reread automatically.
+
+## Pose Reset
+
+`withPoseReset()` calls the builder's pose-reset callback with the path's starting pose when the command starts. Use it on the first path of an autonomous routine. Later paths should start from the robot's measured pose.
+
+```java
+var auto = paths.build(new Path("leave")).withPoseReset();
+```
+
+The starting pose is taken after flip and mirror are applied. A starting waypoint supplies its own heading. A path that starts with a translation target keeps the robot's measured heading.
+
+To reset the pose without running the path, for example in `disabledPeriodic()`:
+
+```java
+score.getAuthoredStartPose().ifPresent(drive::resetPose);
+```
+
+This uses the `Path` object's own flip and mirror state, not the command's flip policy. For a red alliance start, reset to a flipped copy: `score.copy().setFlipped(true).getAuthoredStartPose()`. A path that starts with a translation target returns a heading of zero; pass a heading with `getAuthoredStartPose(Rotation2d)` instead.
+
+## Current-Pose Starts
+
+A path has no authored start when it contains a single destination, or when it begins with a rotation target or event trigger. Such a path starts from the robot's measured pose when the command starts. This is useful for driving to a pose from wherever the robot is.
+
+`withPoseReset()` on a path without an authored start logs a warning and skips the reset. `getAuthoredStartPose()` returns an empty `Optional`.
+
+<Lesson id="current-pose-start" title="Advanced — Current-pose Starts" min={3} />
+
+## Build a Path in Java
+
+A `Path` can also be constructed from elements in code. Coordinates are in meters in the blue alliance field frame.
+
+```java
+import bline.path.Path;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+
+Path path = new Path(
+    new Path.Waypoint(new Translation2d(2.0, 4.0), Rotation2d.fromDegrees(0)),
+    new Path.TranslationTarget(4.0, 5.0),
+    new Path.RotationTarget(Rotation2d.fromDegrees(90), 0.5),
+    new Path.Waypoint(new Translation2d(6.0, 4.0), Rotation2d.fromDegrees(90))
+);
+```
+
+| Element | Description |
+| --- | --- |
+| `Waypoint` | A position and a heading. |
+| `TranslationTarget` | A position only. |
+| `RotationTarget` | A heading reached at a fraction (0–1) of the current segment. |
+| `EventTrigger` | A Lib Key that fires at a fraction (0–1) of the current segment. |
+
+The path uses the project defaults from the last loaded `config.json`. To set path-specific limits, pass a `Path.PathConstraints`:
+
+```java
+var slow = new Path.PathConstraints()
+    .setMaxVelocityMetersPerSec(1.5)
+    .setMaxAccelerationMetersPerSec2(2.0);
+
+Path path = new Path(slow,
+    new Path.Waypoint(new Translation2d(2.0, 4.0), Rotation2d.fromDegrees(0)),
+    new Path.Waypoint(new Translation2d(5.0, 4.0), Rotation2d.fromDegrees(0))
+);
+```
+
+`path.isValid()` reports whether the elements and constraints can be followed.
+
+### Drive to a Pose
+
+To drive to a pose calculated at runtime, build the path when the command starts. The target is already in field coordinates, so disable flipping for this command.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+Command driveTo(Supplier<Pose2d> target) {
+    return Command.noRequirements(co -> {
+        var path = new Path(new Path.Waypoint(target.get()));
+        co.await(paths.build(path).withShouldFlip(() -> false));
+    }).named("Drive to pose");
+}
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+Command driveTo(Supplier<Pose2d> target) {
+    return Commands.defer(() -> {
+        var path = new Path(new Path.Waypoint(target.get()));
+        return paths.build(path).withShouldFlip(() -> false);
+    }, Set.of(drive));
+}
+```
+</TabItem>
+</Tabs>
+
+A one-waypoint path has no authored start, so do not use `withPoseReset()` with it.
+
+## Next Steps
+
+- [Build an Auto](/lib/build-an-auto/): run several paths in one routine.
+- [Event Triggers](/lib/event-triggers/): run commands along a path.
+- [Path JSON](/reference/path-json/): the file format loaded by `new Path(name)`.

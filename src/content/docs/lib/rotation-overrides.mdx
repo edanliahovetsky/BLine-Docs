@@ -1,8 +1,107 @@
 ---
-title: "Rotation Overrides"
-description: "Replace path rotation with custom heading control."
+title: Rotation Overrides
+description: Replace path rotation with custom heading control.
 ---
 
-import Draft from '../../../components/Draft.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
 
-<Draft covers="overrideRotation, RESPECT_CONSTRAINTS, and clearRotationOverride." />
+A rotation override replaces the angular velocity from the path's rotation controller with a value supplied by robot code. Translation continues to follow the path. Rotation overrides are used to aim at a target while driving, for example to shoot on the move.
+
+For headings that are known in advance, use rotation targets in the path instead.
+
+<Lesson id="rotation-targets" title="Rotation targets" min={4} />
+
+## Set an Override
+
+`overrideRotation()` takes a `DoubleSupplier` that returns the angular velocity in rad/s, counterclockwise positive. The supplier is called every robot loop while the override is active.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+FollowPath.overrideRotation(
+    () -> aimController.calculate(drive.getPose().getRotation().getRadians(), aimAngleRadians()),
+    FollowPath.RotationOverrideBehavior.RESPECT_CONSTRAINTS
+);
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+FollowPathV2.overrideRotation(
+    () -> aimController.calculate(drive.getPose().getRotation().getRadians(), aimAngleRadians()),
+    FollowPathV2.RotationOverrideBehavior.RESPECT_CONSTRAINTS
+);
+```
+</TabItem>
+</Tabs>
+
+`aimController` is a `PIDController` owned by robot code, separate from the three controllers passed to the builder. Call `enableContinuousInput(-Math.PI, Math.PI)` on it.
+
+The override is static. It applies to every running path command, in both Commands v2 and v3, until it is cleared.
+
+## Behavior
+
+| Value | Effect |
+| --- | --- |
+| `RESPECT_CONSTRAINTS` | The supplied value replaces the rotation PID output. The path's rotational velocity and acceleration limits still apply. |
+| `BYPASS_CONSTRAINTS` | The supplied value is sent to the drivetrain without rotational limits. Translation is still limited. |
+
+`overrideRotation(supplier)` without a behavior uses `BYPASS_CONSTRAINTS`.
+
+## Clear the Override
+
+`clearRotationOverride()` returns rotation control to the path.
+
+```java
+FollowPath.clearRotationOverride();
+```
+
+A path finishes only when the robot is within the end rotation tolerance of the final heading. If the override holds the robot at a different heading, the path does not finish. Clear the override before the end of the path, for example with an event trigger:
+
+```java
+FollowPath.registerEventTrigger("stopAiming", FollowPath::clearRotationOverride);
+```
+
+Place the event early enough on the last segment for the robot to turn to the final heading.
+
+## Scope an Override to a Path
+
+Set the override when the path starts, and clear it when the path ends or is canceled. In these examples, `aim` is a `DoubleSupplier` such as the one in [Set an Override](#set-an-override).
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+Command aimWhileDriving(Path path) {
+    return Command.noRequirements(co -> {
+        FollowPath.overrideRotation(aim, FollowPath.RotationOverrideBehavior.RESPECT_CONSTRAINTS);
+        co.await(paths.build(path));
+        FollowPath.clearRotationOverride();
+    }).whenCanceled(FollowPath::clearRotationOverride).named("Aim while driving");
+}
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+Command aimWhileDriving(Path path) {
+    return Commands.sequence(
+        Commands.runOnce(() -> FollowPathV2.overrideRotation(
+            aim, FollowPathV2.RotationOverrideBehavior.RESPECT_CONSTRAINTS)),
+        paths.build(path)
+    ).finallyDo(FollowPathV2::clearRotationOverride);
+}
+```
+</TabItem>
+</Tabs>
+
+:::caution
+An override that is not cleared also applies to the next path command, including paths in later autonomous routines.
+:::
+
+## Logging
+
+`rotationOverrideActive`, `rotationOverrideBypassesConstraints`, and `rotationOverrideOmegaRadPerSec` show the override state. See [Logging](/lib/logging/).
+
+## Related
+
+- [Event Triggers](/lib/event-triggers/): run actions at positions along a path.
+- [Build an Auto](/lib/build-an-auto/): sequence paths and commands.

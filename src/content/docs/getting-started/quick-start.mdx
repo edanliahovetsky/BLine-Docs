@@ -23,13 +23,14 @@ This guide covers creating a one-meter test path, exporting it to a robot projec
 
     <Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
 
-2. **Set test limits.** Open **File → Settings → Path Defaults**. Set **Default Max Velocity** to `0.5` m/s and **Default Max Accel** to `0.5` m/s².
+2. **Set test limits.** Open **File → Settings → Path Defaults**. Set **Default Max Velocity (m/s)** to `0.5` and **Default Max Accel (m/s2)** to `0.5`.
 
 3. **Export the path.** Open **File → Import / Export → Export Autos Folder...** and select the robot project's `src/main/deploy` folder.
 
     ```text
     src/main/deploy/autos/
     ├── config.json
+    ├── project.json
     └── paths/
         └── first-path.json
     ```
