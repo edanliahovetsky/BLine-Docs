@@ -11,7 +11,7 @@ BLine Lib reports most problems as warnings that start with `FollowPath:` in the
 
 ### Robot Crashes at Startup with NoClassDefFoundError
 
-- **BLine Lib `v2027.0.0-beta.2` or earlier with `OpModeRobot`.** The error names `org/wpilib/command3/Command` or `org/wpilib/command2/Subsystem`. Update to `v2027.0.0-beta.3` and replace `frc.robot.lib.BLine.` with `bline.` in imports. Remove any `runtimeOnly` dependency on the other command framework that was added as a workaround. See [Versions](/reference/versions/).
+- **BLine Lib `v2027.0.0-beta.2` or earlier with `OpModeRobot`.** The error names `org/wpilib/command3/Command` or `org/wpilib/command2/Subsystem`. Update to `v2027.0.0-beta.3` and change imports from the `frc.robot.lib.BLine` package to `bline`. Remove any `runtimeOnly` dependency on the other command framework that was added as a workaround. See [Versions](/reference/versions/).
 - **Wrong builder for the command framework.** Use `FollowPath.Builder` with Commands v3 and `FollowPathV2.Builder` with Commands v2.
 
 ### Path File Does Not Load

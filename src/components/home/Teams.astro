@@ -1,8 +1,11 @@
 ---
 import { stats, montage, banners, quotes } from '../../data/teams';
 import '../../styles/home.css';
+interface Props { part: 'video' | 'quotes' | 'banners' }
+const { part } = Astro.props;
 ---
 <div class="bl-teamspage not-content">
+  {part === 'video' && <>
   <figure class="bl-montage">
     <video
       muted loop playsinline preload="none" data-clip="lazy" data-montage
@@ -17,10 +20,9 @@ import '../../styles/home.css';
   <dl class="bl-stats">
     {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
   </dl>
+  </>}
 
-  <h2 id="what-teams-say">What teams say</h2>
-  <p class="bl-sub">From public posts in the BLine thread on Chief Delphi.</p>
-  <div class="bl-quotegrid">
+  {part === 'quotes' && <div class="bl-quotegrid">
     {quotes.map((q) => (
       <figure class="bl-quote">
         <blockquote>“{q.text}”</blockquote>
@@ -29,11 +31,9 @@ import '../../styles/home.css';
         </figcaption>
       </figure>
     ))}
-  </div>
+  </div>}
 
-  <h2 id="banners">2026 blue banners</h2>
-  <p class="bl-sub">Blue banners won in 2026 by teams running BLine.</p>
-  <ul class="bl-banners">
+  {part === 'banners' && <ul class="bl-banners">
     {banners.map((b) => (
       <li class="bl-banner">
         <span class="bl-banner__team">{b.team}</span>
@@ -41,7 +41,7 @@ import '../../styles/home.css';
         <span class="bl-banner__event">2026 {b.event}</span>
       </li>
     ))}
-  </ul>
+  </ul>}
 </div>
 
 <script>

@@ -44,6 +44,7 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/bline.css'],
       expressiveCode: {
+        defaultProps: { wrap: true, preserveIndent: true },
         styleOverrides: {
           borderRadius: '0.5rem',
           borderColor: 'var(--sl-color-gray-5)',

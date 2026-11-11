@@ -105,6 +105,7 @@
 }
 
 /* Teams page */
+.bl-teamspage .bl-quotegrid, .bl-teamspage .bl-banners { margin-top: 1rem; }
 .bl-teamspage { --bl-line: var(--sl-color-gray-5); --bl-muted: var(--sl-color-gray-3); margin-top: 1.5rem; }
 .bl-quote figcaption b { color: var(--bl-orange) !important; }
 .bl-teamspage h2 { margin-top: 3rem; font-size: var(--sl-text-h2); color: var(--sl-color-white); }
@@ -112,11 +113,11 @@
 .bl-montage { position: relative; margin: 0; border-radius: 0.8rem; overflow: hidden; border: 1px solid var(--bl-line); background: #000; }
 .bl-montage video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .bl-montage figcaption {
-  position: absolute; left: 0.8rem; bottom: 0.8rem; display: flex; flex-direction: column; gap: 0.1rem;
-  padding: 0.5rem 0.8rem; border-radius: 0.5rem; background: rgb(8 10 12 / 0.75); backdrop-filter: blur(6px); color: #f4f6f8;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.6rem 0.9rem; background: var(--sl-color-gray-6);
+  border-top: 1px solid var(--bl-line); color: var(--sl-color-white);
 }
-.bl-montage figcaption b { font-size: 1.05rem; }
-.bl-montage figcaption span { font-size: var(--sl-text-xs); color: #c0c8d0; }
+.bl-montage figcaption b { font-size: var(--sl-text-sm); }
+.bl-montage figcaption span { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
 .bl-teamspage .bl-stats { margin-top: 1.25rem; }
 .bl-teamspage .bl-stats dd { font-size: 2rem; }
 

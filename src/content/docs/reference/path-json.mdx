@@ -13,8 +13,8 @@ The fields below are the ones BLine Web writes and BLine Lib v2027.0.0-beta.3 re
 | --- | --- | --- | --- |
 | `path_elements` | array | Required | Ordered list of elements. The last element must be a `waypoint` or `translation`. |
 | `constraints` | object | Optional | Path constraints. See [Constraints](#constraints). Missing values use [config.json](/reference/config-json/). |
-| `handoff_mode` | string | Optional; inherits from `config.json` | `"radius"` or `"progress"`. Applies to every translation target that does not set its own mode. |
-| `tank_drive_direction` | string | Optional; `"forward"` | `"forward"` or `"backward"`. Used only by `DriveType.TANK`. Any other value is a load error. |
+| `handoff_mode` | string | From `config.json` | `"radius"` or `"progress"`. Applies to every translation target that does not set its own mode. |
+| `tank_drive_direction` | string | `"forward"` | `"forward"` or `"backward"`. Used only by `DriveType.TANK`. Any other value is a load error. |
 
 ## Elements
 
@@ -28,7 +28,7 @@ Every element has a `type` key. An unknown `type` is a load error.
 | --- | --- | --- | --- |
 | `translation_target` | object | Required | Position fields, the same as a [translation target](#translation-target) without `type`. |
 | `rotation_target.rotation_radians` | number (rad) | Required | Robot heading at the waypoint. |
-| `rotation_target.profiled_rotation` | boolean | Optional; `false` | `true` changes the heading gradually from the previous heading target. `false` targets this heading immediately. BLine Web always writes this key. |
+| `rotation_target.profiled_rotation` | boolean | `false` | `true` changes the heading gradually from the previous heading target. `false` targets this heading immediately. BLine Web always writes this key. |
 
 A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoint's position.
 
@@ -40,8 +40,8 @@ A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoi
 | --- | --- | --- | --- |
 | `x_meters` | number (m) | Required | Field X coordinate. |
 | `y_meters` | number (m) | Required | Field Y coordinate. |
-| `intermediate_handoff_radius_meters` | number (m) | Optional; `config.json` default | Handoff radius for this target. Must be 0 or greater. Not used on the final target. |
-| `handoff_mode` | string | Optional; path or project default | `"radius"` or `"progress"` for this target. |
+| `intermediate_handoff_radius_meters` | number (m) | From `config.json` | Handoff radius for this target. Must be 0 or greater. Not used on the final target. |
+| `handoff_mode` | string | Path or project default | `"radius"` or `"progress"` for this target. |
 
 ### Rotation Target
 
@@ -50,8 +50,8 @@ A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoi
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `rotation_radians` | number (rad) | Required | Robot heading. |
-| `t_ratio` | number (0–1) | Optional; `0.5` | Position along the segment: `0` is the segment start, `1` is its end. |
-| `profiled_rotation` | boolean | Optional; `false` | Same as in a waypoint. BLine Web always writes this key. |
+| `t_ratio` | number (0–1) | `0.5` | Position along the segment: `0` is the segment start, `1` is its end. |
+| `profiled_rotation` | boolean | `false` | Same as in a waypoint. BLine Web always writes this key. |
 
 ### Event Trigger
 
@@ -60,7 +60,7 @@ A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoi
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `lib_key` | string | Required | Key registered with `registerEventTrigger`. Case-sensitive. |
-| `t_ratio` | number (0–1) | Optional; `0.5` | Position along the segment, measured the same way as a rotation target. |
+| `t_ratio` | number (0–1) | `0.5` | Position along the segment, measured the same way as a rotation target. |
 
 ## Constraints
 
