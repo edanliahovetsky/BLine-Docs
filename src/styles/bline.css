@@ -157,7 +157,7 @@
 .sl-markdown-content h2 + h3 { margin-top: 1.5rem; }
 
 /* Focus rings and search accent use the site accent. */
-[role='tab']:focus-visible { outline: 1px solid var(--sl-color-gray-3); outline-offset: -4px; border-radius: 0.3rem; }
+[role='tab']:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -4px; border-radius: 0.3rem; }
 .bl-lesson:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
 site-search { --pagefind-ui-primary: var(--sl-color-accent); }
 #starlight__search input:focus, .pagefind-ui__search-input:focus { outline-color: var(--sl-color-accent) !important; border-color: var(--sl-color-accent) !important; box-shadow: none !important; }
@@ -311,3 +311,9 @@ button.sl-menu-button, .bl-search button[data-open-modal] { box-shadow: none !im
 .sl-markdown-content td code { border: 0 !important; }
 /* Tablet (sidebar shown, no right column): a hairline separates the sidebar from the content. */
 @media (min-width: 50rem) and (max-width: 71.99rem) { .sidebar-pane { border-inline-end: 1px solid var(--sl-color-gray-5) !important; } }
+
+/* Final polish. */
+.sl-markdown-content td code { background: var(--bl-raised) !important; color: var(--sl-color-white); }
+.bl-lesson + starlight-tabs, .bl-lesson + .tablist-wrapper { margin-top: 1.5rem; }
+mobile-starlight-toc .dropdown { box-shadow: 0 16px 32px rgb(0 0 0 / 0.3); }
+@media (max-width: 40rem) { .sl-markdown-content h2 { margin-top: 2.25rem !important; } }
