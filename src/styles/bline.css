@@ -265,3 +265,19 @@ mobile-starlight-toc nav { background: var(--sl-color-black) !important; border-
 /* Sidebar items line up with the search box. */
 @media (min-width: 50rem) { .sidebar-content { padding-inline: var(--sl-nav-pad-x) !important; } }
 .sidebar-content a, .sidebar-content summary { margin-inline: 0 !important; }
+
+/* Phone header: menu button matches the search button (outlined square). */
+button.sl-menu-button, .bl-search button[data-open-modal] { box-shadow: none !important; }
+@media (max-width: 49.99rem) {
+  button.sl-menu-button, .bl-search button[data-open-modal] {
+    width: 2.25rem; height: 2.25rem; padding: 0; justify-content: center; align-items: center;
+    background: transparent !important; color: var(--sl-color-gray-2) !important;
+    border: 1px solid var(--sl-color-gray-5) !important; border-radius: 0.5rem !important;
+  }
+}
+/* Code: wrap at spaces and punctuation, never inside an identifier unless it cannot fit. */
+.expressive-code .ec-line .code { overflow-wrap: break-word !important; word-break: normal !important; }
+@media (max-width: 40rem) { .expressive-code pre { font-size: 0.78rem !important; } .sl-steps > li { padding-inline-start: 2.4rem !important; } }
+/* A top-level page link (Troubleshooting) reads as a link, not a group heading. */
+.sidebar-content .top-level > li > a:not([aria-current='page']) { font-weight: 400 !important; color: var(--sl-color-gray-3) !important; }
+.sidebar-content .top-level > li > a:not([aria-current='page']):hover { color: var(--sl-color-white) !important; }
