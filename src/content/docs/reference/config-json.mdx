@@ -11,16 +11,16 @@ The values are edited in BLine Web under **File → Settings → Path Defaults**
 
 All fields are inside a `kinematic_constraints` object.
 
-| Key | Type | Unit | Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `default_max_velocity_meters_per_sec` | number | m/s | `4.5` | Maximum translation speed. **Default Max Velocity (m/s)**. |
-| `default_max_acceleration_meters_per_sec2` | number | m/s² | `12` | Maximum translation acceleration. **Default Max Accel (m/s2)**. |
-| `default_intermediate_handoff_radius_meters` | number | m | `0.45` | Handoff radius for translation targets that do not set their own. **Default Handoff Distance (m)**. |
-| `default_handoff_mode` | string | — | `"radius"` | `"radius"` or `"progress"`. Used by paths and targets that do not set a mode. **Default Handoff Mode**. |
-| `default_max_velocity_deg_per_sec` | number | deg/s | `720` | Maximum rotation speed. **Default Max Rot Vel (deg/s)**. |
-| `default_max_acceleration_deg_per_sec2` | number | deg/s² | `1500` | Maximum rotation acceleration. **Default Max Rot Accel (deg/s2)**. |
-| `default_end_translation_tolerance_meters` | number | m | `0.03` | Position tolerance at the end of a path. **End Translation Tolerance (m)**. |
-| `default_end_rotation_tolerance_deg` | number | deg | `2` | Heading tolerance at the end of a path. **End Rotation Tolerance (deg)**. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `default_max_velocity_meters_per_sec` | number (m/s) | `4.5` | Maximum translation speed. **Default Max Velocity (m/s)**. |
+| `default_max_acceleration_meters_per_sec2` | number (m/s²) | `12` | Maximum translation acceleration. **Default Max Accel (m/s2)**. |
+| `default_intermediate_handoff_radius_meters` | number (m) | `0.45` | Handoff radius for translation targets that do not set their own. **Default Handoff Distance (m)**. |
+| `default_handoff_mode` | string | `"radius"` | `"radius"` or `"progress"`. Used by paths and targets that do not set a mode. **Default Handoff Mode**. |
+| `default_max_velocity_deg_per_sec` | number (deg/s) | `720` | Maximum rotation speed. **Default Max Rot Vel (deg/s)**. |
+| `default_max_acceleration_deg_per_sec2` | number (deg/s²) | `1500` | Maximum rotation acceleration. **Default Max Rot Accel (deg/s2)**. |
+| `default_end_translation_tolerance_meters` | number (m) | `0.03` | Position tolerance at the end of a path. **End Translation Tolerance (m)**. |
+| `default_end_rotation_tolerance_deg` | number (deg) | `2` | Heading tolerance at the end of a path. **End Rotation Tolerance (deg)**. |
 
 The Default column lists the values in a new BLine Web project. BLine Web omits `default_handoff_mode` until it is set; BLine Lib then uses `"radius"`.
 

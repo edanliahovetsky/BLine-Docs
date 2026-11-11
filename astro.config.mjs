@@ -1,9 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import rehypeDocs from './src/plugins/rehype-docs.mjs';
 
 export default defineConfig({
   site: 'https://docs.bline.run',
+  markdown: { rehypePlugins: [rehypeDocs] },
   // 2026 documentation paths. BLine Web links to /getting-started/tuning/ directly.
   redirects: {
     '/getting-started/prerequisites': '/getting-started/installation/',

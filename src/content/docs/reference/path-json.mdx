@@ -9,12 +9,12 @@ The fields below are the ones BLine Web writes and BLine Lib v2027.0.0-beta.3 re
 
 ## Top Level
 
-| Key | Type | Unit | Required / Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `path_elements` | array | — | Required | Ordered list of elements. The last element must be a `waypoint` or `translation`. |
-| `constraints` | object | — | Optional | Path constraints. See [Constraints](#constraints). Missing values use [config.json](/reference/config-json/). |
-| `handoff_mode` | string | — | Optional; inherits from `config.json` | `"radius"` or `"progress"`. Applies to every translation target that does not set its own mode. |
-| `tank_drive_direction` | string | — | Optional; `"forward"` | `"forward"` or `"backward"`. Used only by `DriveType.TANK`. Any other value is a load error. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `path_elements` | array | Required | Ordered list of elements. The last element must be a `waypoint` or `translation`. |
+| `constraints` | object | Optional | Path constraints. See [Constraints](#constraints). Missing values use [config.json](/reference/config-json/). |
+| `handoff_mode` | string | Optional; inherits from `config.json` | `"radius"` or `"progress"`. Applies to every translation target that does not set its own mode. |
+| `tank_drive_direction` | string | Optional; `"forward"` | `"forward"` or `"backward"`. Used only by `DriveType.TANK`. Any other value is a load error. |
 
 ## Elements
 
@@ -24,11 +24,11 @@ Every element has a `type` key. An unknown `type` is a load error.
 
 `"type": "waypoint"` sets a position and a heading at the same point.
 
-| Key | Type | Unit | Required / Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `translation_target` | object | — | Required | Position fields, the same as a [translation target](#translation-target) without `type`. |
-| `rotation_target.rotation_radians` | number | rad | Required | Robot heading at the waypoint. |
-| `rotation_target.profiled_rotation` | boolean | — | Optional; `false` | `true` changes the heading gradually from the previous heading target. `false` targets this heading immediately. BLine Web always writes this key. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `translation_target` | object | Required | Position fields, the same as a [translation target](#translation-target) without `type`. |
+| `rotation_target.rotation_radians` | number (rad) | Required | Robot heading at the waypoint. |
+| `rotation_target.profiled_rotation` | boolean | Optional; `false` | `true` changes the heading gradually from the previous heading target. `false` targets this heading immediately. BLine Web always writes this key. |
 
 A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoint's position.
 
@@ -36,46 +36,46 @@ A waypoint's rotation target has no `t_ratio`. The heading applies at the waypoi
 
 `"type": "translation"` sets a position without a heading.
 
-| Key | Type | Unit | Required / Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `x_meters` | number | m | Required | Field X coordinate. |
-| `y_meters` | number | m | Required | Field Y coordinate. |
-| `intermediate_handoff_radius_meters` | number | m | Optional; `config.json` default | Handoff radius for this target. Must be 0 or greater. Not used on the final target. |
-| `handoff_mode` | string | — | Optional; path or project default | `"radius"` or `"progress"` for this target. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `x_meters` | number (m) | Required | Field X coordinate. |
+| `y_meters` | number (m) | Required | Field Y coordinate. |
+| `intermediate_handoff_radius_meters` | number (m) | Optional; `config.json` default | Handoff radius for this target. Must be 0 or greater. Not used on the final target. |
+| `handoff_mode` | string | Optional; path or project default | `"radius"` or `"progress"` for this target. |
 
 ### Rotation Target
 
 `"type": "rotation"` sets a heading partway along a segment. The segment runs from the previous translation target, or the robot's starting position, to the next translation target.
 
-| Key | Type | Unit | Required / Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `rotation_radians` | number | rad | Required | Robot heading. |
-| `t_ratio` | number | 0–1 | Optional; `0.5` | Position along the segment: `0` is the segment start, `1` is its end. |
-| `profiled_rotation` | boolean | — | Optional; `false` | Same as in a waypoint. BLine Web always writes this key. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `rotation_radians` | number (rad) | Required | Robot heading. |
+| `t_ratio` | number (0–1) | Optional; `0.5` | Position along the segment: `0` is the segment start, `1` is its end. |
+| `profiled_rotation` | boolean | Optional; `false` | Same as in a waypoint. BLine Web always writes this key. |
 
 ### Event Trigger
 
 `"type": "event_trigger"` runs a registered command when the robot reaches a position along a segment. See [Event Triggers](/lib/event-triggers/).
 
-| Key | Type | Unit | Required / Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `lib_key` | string | — | Required | Key registered with `registerEventTrigger`. Case-sensitive. |
-| `t_ratio` | number | 0–1 | Optional; `0.5` | Position along the segment, measured the same way as a rotation target. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `lib_key` | string | Required | Key registered with `registerEventTrigger`. Case-sensitive. |
+| `t_ratio` | number (0–1) | Optional; `0.5` | Position along the segment, measured the same way as a rotation target. |
 
 ## Constraints
 
 The `constraints` object holds the path's own limits. A missing key uses the project default from `config.json`.
 
-| Key | Type | Unit | Meaning |
-| --- | --- | --- | --- |
-| `max_velocity_meters_per_sec` | ranged array | m/s | Maximum translation speed. |
-| `max_acceleration_meters_per_sec2` | ranged array | m/s² | Maximum translation acceleration. |
-| `min_velocity_meters_per_sec` | ranged array | m/s | Minimum translation speed. Default `0`. |
-| `max_velocity_deg_per_sec` | ranged array | deg/s | Maximum rotation speed. |
-| `max_acceleration_deg_per_sec2` | ranged array | deg/s² | Maximum rotation acceleration. |
-| `min_velocity_deg_per_sec` | ranged array | deg/s | Minimum rotation speed. Default `0`. |
-| `end_translation_tolerance_meters` | number | m | Position tolerance at the end of the path. Must be positive. |
-| `end_rotation_tolerance_deg` | number | deg | Heading tolerance at the end of the path. Must be positive. |
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `max_velocity_meters_per_sec` | ranged array (m/s) | Maximum translation speed. |
+| `max_acceleration_meters_per_sec2` | ranged array (m/s²) | Maximum translation acceleration. |
+| `min_velocity_meters_per_sec` | ranged array (m/s) | Minimum translation speed. Default `0`. |
+| `max_velocity_deg_per_sec` | ranged array (deg/s) | Maximum rotation speed. |
+| `max_acceleration_deg_per_sec2` | ranged array (deg/s²) | Maximum rotation acceleration. |
+| `min_velocity_deg_per_sec` | ranged array (deg/s) | Minimum rotation speed. Default `0`. |
+| `end_translation_tolerance_meters` | number (m) | Position tolerance at the end of the path. Must be positive. |
+| `end_rotation_tolerance_deg` | number (deg) | Heading tolerance at the end of the path. Must be positive. |
 
 The six velocity and acceleration keys must be arrays. Each entry applies one value to an inclusive range of ordinals:
 
