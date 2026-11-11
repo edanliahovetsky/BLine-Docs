@@ -1,0 +1,21 @@
+---
+// Grid of lesson cards with thumbnails for one lesson group (see src/data/lessons.ts).
+import { lessons, lessonTitle, lessonUrl } from '../data/lessons';
+
+interface Props { group: string }
+const items = lessons.filter((l) => l.group === Astro.props.group);
+---
+<ul class="bl-lesson-grid not-content">
+  {items.map((l) => (
+    <li>
+      <a href={lessonUrl(l.id)} target="_blank" rel="noopener">
+        <img src={`/media/lessons/${l.id}.jpg`} alt="" width="800" height="450" loading="lazy" />
+        <span class="bl-lesson-grid__body">
+          <span class="bl-lesson-grid__title">{lessonTitle(l.id, l.title)}</span>
+          <span class="bl-lesson-grid__covers">{l.covers}</span>
+          <span class="bl-lesson-grid__meta">{l.min} min <span aria-hidden="true">↗</span></span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

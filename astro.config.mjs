@@ -79,6 +79,7 @@ export default defineConfig({
           label: 'Getting Started',
           items: [
             { label: 'Installation', slug: 'getting-started/installation' },
+            { label: 'Lessons', slug: 'web/lessons' },
             { label: 'Quick Start', slug: 'getting-started/quick-start' },
             { label: 'How BLine Works', slug: 'getting-started/how-bline-works' },
             { label: 'Migrating from 2026', slug: 'getting-started/migrating-from-2026' },
@@ -88,7 +89,6 @@ export default defineConfig({
         {
           label: 'BLine Web',
           items: [
-            { label: 'Lessons', slug: 'web/lessons' },
             { label: 'Projects and Files', slug: 'web/projects' },
             { label: 'Editing Paths', slug: 'web/editing-paths' },
             { label: 'Constraints', slug: 'web/constraints' },

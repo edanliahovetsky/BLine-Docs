@@ -4,10 +4,17 @@ description: How BLine Lib follows a path on every robot loop.
 ---
 
 import Replay from '../../../components/Replay.astro';
+import Lesson from '../../../components/Lesson.astro';
+
+This page explains how BLine follows a path. The **BLine Fundamentals** lesson in BLine Web shows the same ideas interactively on a practice path, in about 5 minutes. Start with the lesson; use this page as a reference afterward.
+
+<Lesson featured id="bline-fundamentals" title="BLine Fundamentals" min={5} desc="Play back a complete path with waypoints, translation targets, a rotation target, and an event trigger." />
+
+## Following a Path
 
 BLine Lib follows a path by driving toward one target at a time. On every robot loop, it reads the robot's measured pose, compares it with the active target, and requests a robot-relative velocity from the drivetrain. Following is not time-based. If the robot is pushed off the path, it continues toward the active target from its new position.
 
-The figures on this page replay the BLine Web preview of the same practice path.
+The figures on this page replay the BLine Web preview of the lesson's practice path.
 
 ## Controllers
 
@@ -27,17 +34,23 @@ When the robot comes within the handoff radius of a translation target, the next
 
 <Replay fig="handoff" caption="The robot enters the handoff radius and turns toward the next target." />
 
+<Lesson id="path-tuning" title="Path Tuning" min={6} />
+
 ## Rotation
 
 Rotation is controlled separately from translation. A rotation target sets the heading the robot should reach at a position along a segment.
 
 <Replay fig="rotation" caption="The robot turns to face up while it continues driving right." />
 
+<Lesson id="rotation-targets" title="Rotation targets" min={4} />
+
 ## Events
 
 An event trigger runs a robot command when the robot passes its position on the path. See [Event Triggers](/lib/event-triggers/).
 
 <Replay fig="event" caption="The startIntake event fires as the robot passes the purple marker." />
+
+<Lesson id="event-triggers" title="Event triggers" min={3} />
 
 ## Ending a Path
 
