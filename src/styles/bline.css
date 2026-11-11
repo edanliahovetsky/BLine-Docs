@@ -244,8 +244,8 @@ h1#_top { font-size: clamp(1.9rem, 3vw, 2.3rem) !important; font-weight: 600; le
 
 /* Mobile "On this page" bar: match the page background. */
 mobile-starlight-toc nav { background: var(--sl-color-black) !important; border-bottom: 1px solid var(--sl-color-gray-5); }
-.social-icons a, .right-group starlight-theme-select { color: var(--sl-color-gray-3) !important; }
-.social-icons a:hover { color: var(--sl-color-white) !important; }
+.social-icons > a, .right-group starlight-theme-select { color: var(--sl-color-gray-3) !important; }
+.social-icons > a:hover { color: var(--sl-color-white) !important; }
 
 /* Asides and the expected-result box: quiet panel, colored edge and title. */
 .starlight-aside {
