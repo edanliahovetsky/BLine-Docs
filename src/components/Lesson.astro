@@ -3,7 +3,13 @@
 interface Props { id: string; title: string; min: number }
 const { id, title, min } = Astro.props;
 // Titles come from BLine-Web src/ui/tours; the category prefix is redundant inside a page.
-const shown = title.replace(/^Advanced — /, '');
+const small = new Set(['a', 'an', 'and', 'as', 'at', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
+// Display titles in Title Case so lesson rows match page headings.
+const shown = title
+  .replace(/^Advanced — /, '')
+  .split(' ')
+  .map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+  .join(' ');
 ---
 <a class="bl-lesson not-content" href={`https://bline.run/?lesson=${id}`} target="_blank" rel="noopener">
   <span class="bl-lesson__tag">Lesson</span>
