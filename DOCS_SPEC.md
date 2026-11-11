@@ -29,6 +29,13 @@ Do not force every page into the same heading template. Match the structure to t
 ## Writing Rules
 
 - Write for FRC students and mentors.
+- Match the voice of standard documentation sites (PathPlanner, Choreo, Vercel, Claude). Open each page with a sentence that defines the subject or states the page's purpose, for example "In BLine, event triggers are used to…".
+- Use short noun or task headings in Title Case ("Event Triggers", "Build an Auto"). Do not invent section names or slogans.
+- Write how-to pages as prerequisites, numbered steps, the expected result, and Next Steps or Related links.
+- Document settings and fields as name, unit, default, and meaning, preferably in a table. Copy UI labels exactly from BLine-Web source and set them in **bold**.
+- Do not use "we", exclamation marks, metaphors, or filler words such as "simply", "just", "easily", or "powerful". Use at most two asides per page, for requirements and pitfalls.
+- Use **handoff radius** for the per-target value and its dashed circle; the settings label is **Default Handoff Distance (m)**.
+- Never state or imply that vision or a pose estimator is required. Odometry-only robots are supported; recommend modest acceleration for them.
 - Prefer concrete robot/path examples over abstract prose.
 - Define terms before relying on them.
 - Build the relevant mental model before asking the reader to tune, diagnose, or optimize behavior.
@@ -41,8 +48,8 @@ Do not force every page into the same heading template. Match the structure to t
 - Keep reference pages compact and table-friendly.
 - Keep troubleshooting pages symptom-first.
 - Give a secondary feature one canonical explanatory page. Link to it briefly elsewhere instead of repeating the same checklist across unrelated workflows.
-- Avoid marketing language inside technical pages. The homepage may use concise, evidence-backed positioning and adoption context, but it must state the important tradeoffs and avoid unverifiable superlatives.
-- Homepage testimonials must be short, verifiable excerpts from firsthand public reports. Link each excerpt to the exact source, preserve its meaning and relevant context, confirm the team attribution, represent more than one team's experience, and keep a nearby reminder that robot results still depend on localization, control, path design, and testing.
+- Avoid marketing language inside technical pages. The home page is a landing page: it may pitch BLine through real editor recordings and verified adoption (teams, Championship use, blue banners) and must keep its copy plain and accurate.
+- Team testimonials belong on the Teams Using BLine page, not the home page. Each must be a short, verifiable excerpt from a firsthand public report, linked to the exact source, with confirmed team attribution and meaning preserved. Adoption figures live in `src/data/teams.ts`.
 - Avoid undocumented claims about performance, adoption, versions, or compatibility.
 
 ## Learning Progression
@@ -172,10 +179,10 @@ Changes that usually do not require docs updates:
 Before merging docs changes:
 
 ```bash
-mkdocs build
+npm run build
 ```
 
-Also check affected links/navigation when adding, moving, or renaming pages.
+`npm run build:all` also builds the 2026 MkDocs documentation into `dist/archive/2026/` (requires `mkdocs` from `requirements.txt`). Check affected links and the sidebar in `astro.config.mjs` when adding, moving, or renaming pages, and add a redirect in `astro.config.mjs` for any removed URL.
 
 For changes involving visual media, perform the checks in [Visual Validation](#visual-validation) and confirm that replaced assets are no longer referenced.
 
