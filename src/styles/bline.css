@@ -309,3 +309,5 @@ button.sl-menu-button, .bl-search button[data-open-modal] { box-shadow: none !im
 /* Tables: names in the first column get room; code chips inside tables are borderless. */
 @container (min-width: 32.01rem) { .sl-markdown-content table td:first-child { min-width: 10.5rem; } }
 .sl-markdown-content td code { border: 0 !important; }
+/* Tablet (sidebar shown, no right column): a hairline separates the sidebar from the content. */
+@media (min-width: 50rem) and (max-width: 71.99rem) { .sidebar-pane { border-inline-end: 1px solid var(--sl-color-gray-5) !important; } }
