@@ -111,7 +111,13 @@ export default defineConfig({
             { label: 'Recipes', slug: 'lib/recipes' },
           ],
         },
-        { label: 'Troubleshooting', slug: 'troubleshooting' },
+        {
+          label: 'Resources',
+          items: [
+            { label: 'Troubleshooting', slug: 'troubleshooting' },
+            { label: 'Teams Using BLine', slug: 'teams' },
+          ],
+        },
         {
           label: 'Reference',
           items: [

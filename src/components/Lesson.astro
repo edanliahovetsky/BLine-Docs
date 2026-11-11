@@ -5,7 +5,8 @@ const { id, title, min } = Astro.props;
 // Titles come from BLine-Web src/ui/tours; the category prefix is redundant inside a page.
 const small = new Set(['a', 'an', 'and', 'as', 'at', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
 // Display titles in Title Case so lesson rows match page headings.
-const shown = title
+const settingsLesson = id === 'robot-settings' || id.startsWith('settings-');
+const shown = (settingsLesson ? 'Settings: ' : '') + title
   .replace(/^Advanced — /, '')
   .split(' ')
   .map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))

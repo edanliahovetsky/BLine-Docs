@@ -19,9 +19,14 @@ export default function rehypeDocs() {
         if (!headRow) return;
         const labels = kids(headRow, 'th').map((th) => text(th).trim());
         node.properties = { ...node.properties, className: [...(node.properties?.className || []), 'bl-table'] };
-        for (const body of kids(node, 'tbody'))
-          for (const tr of kids(body, 'tr'))
-            kids(tr, 'td').forEach((td, i) => { td.properties = { ...td.properties, dataLabel: labels[i] || '' }; });
+        const rows = kids(node, 'tbody').flatMap((body) => kids(body, 'tr')).map((tr) => kids(tr, 'td'));
+        // Columns whose values are all short (and not the last column) never wrap on wide screens.
+        const short = labels.map((_, i) => i < labels.length - 1 && rows.every((cells) => !cells[i] || text(cells[i]).trim().length <= 18));
+        for (const cells of rows)
+          cells.forEach((td, i) => {
+            const cls = short[i] ? [...(td.properties?.className || []), 'nw-col'] : td.properties?.className;
+            td.properties = { ...td.properties, dataLabel: labels[i] || '', ...(cls ? { className: cls } : {}) };
+          });
       }
       if (node.tagName === 'code' && parent && parent.tagName !== 'pre' && text(node).length <= 34) {
         node.properties = { ...node.properties, className: [...(node.properties?.className || []), 'nw'] };
