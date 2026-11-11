@@ -33,7 +33,7 @@ export default function rehypeDocs() {
         walk(node, null, (n) => {
           if (n.type !== 'element' || n.tagName !== 'code') return;
           n.children = (n.children || []).flatMap((c) => {
-            if (c.type !== 'text' || c.value.length <= 14) return [c];
+            if (c.type !== 'text' || c.value.length <= 22) return [c];
             return c.value.split(/(?<=[_.])/).flatMap((part, i) => (i ? [{ type: 'element', tagName: 'wbr', properties: {}, children: [] }, { type: 'text', value: part }] : [{ type: 'text', value: part }]));
           });
         });
