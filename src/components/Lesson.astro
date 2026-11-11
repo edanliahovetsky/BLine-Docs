@@ -1,0 +1,10 @@
+---
+// Opens a BLine Web lesson in a new tab. IDs come from BLine-Web src/ui/tours/tours.ts.
+interface Props { id: string; title: string; min: number }
+const { id, title, min } = Astro.props;
+---
+<a class="bl-lesson not-content" href={`https://bline.run/?lesson=${id}`} target="_blank" rel="noopener">
+  <span class="bl-lesson__play" aria-hidden="true"></span>
+  <span class="bl-lesson__text"><b>{title}</b><small>{min} min lesson · opens the editor</small></span>
+  <span class="bl-lesson__go" aria-hidden="true">↗</span>
+</a>

@@ -1,0 +1,51 @@
+---
+title: Why BLine
+description: What BLine is, how it differs from time-based trajectories, and why teams choose it.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Replay from '../../../components/Replay.astro';
+
+BLine is a **point-to-point** path follower. You place points in the editor. On the robot, BLine looks at where the robot actually is, every loop, and drives toward the next point.
+
+There's no timed trajectory, so there's nothing to fall behind. Get bumped, slip, or start a little off, and the robot just steers on from where it is.
+
+<Replay fig="hero" caption="BLine Web's own preview of a practice path: two targets, a turn, and an event." />
+
+## Why teams pick it
+
+<CardGrid>
+  <Card title="Fast to learn" icon="rocket">
+    The editor teaches itself with interactive lessons. Most teams have a path on the robot the same day.
+  </Card>
+  <Card title="Recovers on its own" icon="random">
+    It corrects from the measured pose every loop, so collisions and wheel slip don't derail the auto.
+  </Card>
+  <Card title="Edit between matches" icon="pencil">
+    Move a point, export, deploy. Fewer knobs means students can change autos in the pits with confidence.
+  </Card>
+  <Card title="Fits your robot" icon="puzzle">
+    Swerve, mecanum, or tank. Commands v2 or v3. Any localization, from wheel odometry to cameras.
+  </Card>
+</CardGrid>
+
+## Do I need vision?
+
+No. BLine works with whatever pose your robot already reports. With wheel odometry alone, keep acceleration modest so the wheels don't slip, and autos run reliably. Cameras help over a full match, but they're an upgrade, not a requirement.
+
+## How it compares
+
+| | BLine | Time-based (PathPlanner, Choreo) |
+| --- | --- | --- |
+| You author | Points and speed limits | A curve and its timing |
+| On the robot | Drives toward the next point from the measured pose | Tracks where the robot should be at each moment |
+| When it's bumped | Steers on from where it is | Corrects back toward the scheduled position |
+| Robot setup | Your drive callbacks, three P gains, speed limits | Mass, moment of inertia, and motor model so timing is right |
+
+Many teams also mix tools: BLine runs fine alongside other commands in the same auto.
+
+## Free and open
+
+BLine is BSD-licensed and built by students on Team 2638 Rebel Robotics. In 2026, **50+ teams in 6 countries** ran it, including **24 at the World Championship**.
+
+**Next:** [Install BLine](/start/install/)

@@ -1,0 +1,56 @@
+{
+  "path_elements": [
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 1,
+        "y_meters": 1
+      },
+      "rotation_target": {
+        "rotation_radians": 0
+      }
+    },
+    {
+      "type": "event_trigger",
+      "t_ratio": 1,
+      "lib_key": "arrived"
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 2,
+        "y_meters": 1
+      },
+      "rotation_target": {
+        "rotation_radians": 0
+      }
+    }
+  ],
+  "constraints": {
+    "max_velocity_meters_per_sec": [
+      {
+        "value": 0.5,
+        "start_ordinal": 0,
+        "end_ordinal": 1
+      }
+    ],
+    "max_acceleration_meters_per_sec2": [
+      {
+        "value": 0.5,
+        "start_ordinal": 0,
+        "end_ordinal": 1
+      }
+    ],
+    "min_velocity_meters_per_sec": [
+      {
+        "value": 0,
+        "start_ordinal": 0,
+        "end_ordinal": 1
+      }
+    ],
+    "end_translation_tolerance_meters": 0.05,
+    "end_rotation_tolerance_deg": 3
+  },
+  "handoff_mode": "radius",
+  "tank_drive_direction": "forward"
+}

@@ -1,0 +1,53 @@
+---
+title: Run actions with events
+description: Run a command when the robot passes a point on the path.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+
+**Events run a command when the robot passes a point on the path.** They're BLine's version of PathPlanner's named commands.
+
+<Steps>
+
+1. In the editor, drop an event on the path and give it a **Lib Key**, like `intake`.
+
+    <Lesson id="event-triggers" title="Event triggers" min={3} />
+
+2. In robot code, register a command under the same key before autonomous starts:
+
+    <Tabs syncKey="cmd">
+    <TabItem label="Commands v3">
+    ```java
+    FollowPath.registerEventTrigger("intake", intake.runIntake());
+    ```
+    </TabItem>
+    <TabItem label="Commands v2">
+    ```java
+    FollowPathV2.registerEventTrigger("intake", intake.runIntake());
+    ```
+    </TabItem>
+    </Tabs>
+
+</Steps>
+
+The command runs alongside the path, so the robot keeps driving while it intakes. Keys are case-sensitive.
+
+## Events that use the drivetrain or another busy subsystem
+
+If an event's command needs a subsystem that something else in your auto is using, WPILib cancels one of them. In Commands v2, build the auto with BLine's helper so this can't happen:
+
+```java
+var auto = BLineCommandsV2.sequence(
+    paths.build(collect).withPoseReset(),
+    paths.build(score)
+);
+```
+
+## Stop event commands when auto ends
+
+An event command can keep running after its path finishes. Cancel your commands in `teleopInit()` and `disabledInit()`, as the [example robot classes](/examples/BLineAutoV3.java) do.
+
+Exact timing and queueing rules are in [Library details](/reference/library/).
+
+**Next:** [See it: logging & preview](/robot/logging/)

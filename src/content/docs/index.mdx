@@ -1,0 +1,48 @@
+---
+title: BLine
+description: Draw a path in BLine Web and run it on your FRC robot with BLine-Lib.
+template: splash
+hero:
+  title: Draw a few points. Your robot drives them.
+  tagline: BLine is a free path editor and Java library for FRC. Draw a route in your browser, watch it simulate, and run it on your robot. Teams go from zero to a working auto in an afternoon.
+  image:
+    html: '<div class="bl-canvas"><div data-replay="hero"></div></div>'
+  actions:
+    - text: Start the 3-minute lesson
+      link: https://bline.run/?lesson=getting-started
+      icon: external
+      attrs:
+        target: _blank
+    - text: Build your first auto
+      link: /start/first-auto/
+      variant: minimal
+      icon: right-arrow
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<div class="bl-proof">
+  <div><b>50+</b><span>teams run BLine</span></div>
+  <div><b>6</b><span>countries</span></div>
+  <div><b>24</b><span>teams at the 2026 World Championship</span></div>
+  <div><b>17</b><span>banners won by BLine teams in 2026</span></div>
+</div>
+
+## Where do you want to start?
+
+<CardGrid>
+  <LinkCard title="New to BLine" description="See why teams pick it, then get one path running on your robot." href="/start/why/" />
+  <LinkCard title="Coming from PathPlanner" description="Same idea, fewer knobs. What maps to what, in five minutes." href="/start/from-pathplanner/" />
+  <LinkCard title="Used BLine in 2026" description="What changed for 2027: Commands v3, tank drive, new imports." href="/start/from-2026/" />
+  <LinkCard title="Learn the editor" description="17 interactive lessons that run inside BLine Web." href="/editor/lessons/" />
+</CardGrid>
+
+## What teams say
+
+<div class="bl-quotes">
+  <blockquote><p>“We at Code Orange firmly believe BLine is pure magic.”</p><cite>Team 3476 Code Orange · <a href="https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778/113">post</a></cite></blockquote>
+  <blockquote><p>“The tracking was super stable.”</p><cite>Team 449 The Blair Robot Project · <a href="https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778/104">post</a></cite></blockquote>
+  <blockquote><p>“Easy to work with for someone of my…unfamiliarity with auto planning.”</p><cite>Team 5503 Smithville Tiger Trons, mentor · <a href="https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778/188">post</a></cite></blockquote>
+</div>
+
+<p class="bl-small">These docs cover BLine Web v1.0.0 at bline.run and BLine-Lib 2027 beta.3 (WPILib 2027). Still on WPILib 2026? Use the <a href="https://docs.bline.run/">2026 docs</a>.</p>

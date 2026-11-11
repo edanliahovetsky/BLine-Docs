@@ -1,0 +1,101 @@
+---
+title: Your first auto
+description: Draw a one-meter path, put it on the robot, and watch it drive.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+import Expect from '../../../components/Expect.astro';
+
+<div class="bl-facts"><span>About 30 minutes</span><span>A drivetrain that reports its pose</span><span>BLine installed</span></div>
+
+You'll drive one meter in a straight line, then build up from there. Every path after this is the same steps with more points.
+
+<Steps>
+
+1. **Draw the path.** In BLine Web, make a Start and an End one meter apart. In **File → Settings → Path Defaults**, set max velocity to **0.5 m/s** and max acceleration to **0.5 m/s²** for this first test.
+
+    <Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
+
+    Want to skip the editor for now? Download [config.json](/examples/config.json) and [first-path.json](/examples/first-path.json).
+
+2. **Put it in your robot project.** Export the project's `autos` folder into `src/main/deploy`:
+
+    ```text
+    src/main/deploy/autos/
+    ├── config.json
+    └── paths/
+        └── first-path.json
+    ```
+
+    <Lesson id="import-export" title="Importing and Exporting" min={3} />
+
+3. **Connect your drivetrain.** Make one builder that knows how to read and drive your robot:
+
+    <Tabs syncKey="cmd">
+    <TabItem label="Commands v3">
+    ```java
+    var paths = new FollowPath.Builder(
+        DriveType.SWERVE, drive,
+        drive::getPose, drive::resetPose,
+        drive::getMeasuredRobotRelativeVelocity,
+        drive::driveRobotRelative,
+        new PIDController(5, 0, 0),  // translation
+        new PIDController(3, 0, 0),  // rotation
+        new PIDController(2, 0, 0)   // cross-track
+    );
+    ```
+    </TabItem>
+    <TabItem label="Commands v2">
+    ```java
+    var paths = new FollowPathV2.Builder(
+        DriveType.SWERVE, drive,
+        drive::getPose, drive::resetPose,
+        drive::getMeasuredRobotRelativeVelocity,
+        drive::driveRobotRelative,
+        new PIDController(5, 0, 0),  // translation
+        new PIDController(3, 0, 0),  // rotation
+        new PIDController(2, 0, 0)   // cross-track
+    );
+    ```
+    </TabItem>
+    </Tabs>
+
+    Not sure what each callback needs? See [Connect your drivetrain](/robot/connect/).
+
+4. **Run it in autonomous.**
+
+    <Tabs syncKey="cmd">
+    <TabItem label="Commands v3">
+    ```java
+    var auto = paths.build(new Path("first-path")).withPoseReset();
+    Scheduler.getDefault().schedule(auto);
+    ```
+    </TabItem>
+    <TabItem label="Commands v2">
+    ```java
+    var auto = paths.build(new Path("first-path")).withPoseReset();
+    CommandScheduler.getInstance().schedule(auto);
+    ```
+    </TabItem>
+    </Tabs>
+
+    Full robot classes with imports: [Commands v3](/examples/BLineAutoV3.java) · [Commands v2](/examples/BLineAutoV2.java).
+
+</Steps>
+
+<Expect>The robot drives about one meter forward, slows, and stops at End.</Expect>
+
+Drove the wrong way? Check [Coordinates & alliances](/concepts/coordinates/) before touching gains.
+
+## Build it up
+
+Change one thing at a time and re-run. If a step misbehaves, the step before it tells you where to look.
+
+| Try | Change in the editor | You should see |
+| --- | --- | --- |
+| Turn while driving | Set End's rotation to 90° | It drives forward and finishes facing left |
+| Go around a corner | Add a translation target to make an L | It rounds the corner without stopping |
+| Do something on the way | Add an event with key `intake` | Your registered command runs as it passes |
+
+**Next:** [Tune your robot](/start/tune/) to run at real speed.

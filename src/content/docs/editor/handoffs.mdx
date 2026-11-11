@@ -1,0 +1,35 @@
+---
+title: Handoffs
+description: How close the robot gets to a point before it heads for the next one.
+---
+
+import Lesson from '../../../components/Lesson.astro';
+import Replay from '../../../components/Replay.astro';
+
+The robot doesn't stop at every point. When it gets close enough to one, it **hands off** and starts driving toward the next. That's what lets a BLine path flow around corners.
+
+<Replay fig="handoff" caption="The robot enters the dashed circle and turns toward the next point." />
+
+<Lesson id="path-tuning" title="Path Tuning" min={6} />
+
+## Bigger or smaller?
+
+| Handoff distance | What happens | Use it for |
+| --- | --- | --- |
+| Larger | Turns early, keeps its speed | Open field, fast transits |
+| Smaller | Gets closer to the point, slows more | Tight gaps, precise approaches |
+
+You rarely need to set this by hand. **Generate constraints** in the Constraints tab suggests a distance for every point from your speed limits.
+
+## Radius or Progress
+
+Each point can hand off one of two ways:
+
+- **Radius** (default): hand off once the robot is within that distance of the point.
+- **Progress**: hand off once the robot has covered enough of the segment, even if it's off to one side. Useful when a bump or defender pushes the robot sideways.
+
+<Lesson id="handoff-modes" title="Handoff Modes" min={3} />
+
+Set the project default in **File → Settings → Path Defaults**, or change one point in its handoff chip.
+
+**Next:** [Projects & your robot](/editor/projects/)

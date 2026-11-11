@@ -1,0 +1,9 @@
+---
+// Replays BLine Web's own preview simulation of the Fundamentals practice path (public/js/sim-data.js).
+interface Props { fig: 'hero' | 'steer' | 'handoff' | 'rotation' | 'event'; caption?: string }
+const { fig, caption } = Astro.props;
+---
+<figure class="bl-fig not-content">
+  <div class="bl-canvas"><div data-replay={fig}></div></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
