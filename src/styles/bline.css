@@ -290,3 +290,18 @@ button.sl-menu-button, .bl-search button[data-open-modal] { box-shadow: none !im
 #starlight__search mark { background: none !important; color: var(--sl-color-white) !important; font-weight: 600; }
 /* Short-value table columns (marked at build time) stay on one line. */
 .sl-markdown-content td.nw-col { white-space: nowrap; }
+
+/* Phones: code scrolls sideways (no mid-identifier wraps) with a visible scrollbar as the cue. */
+@media (max-width: 40rem) {
+  .expressive-code .ec-line .code { white-space: pre !important; }
+  .expressive-code pre { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--sl-color-gray-4) transparent; padding-bottom: 0.4rem; }
+  .expressive-code pre::-webkit-scrollbar { height: 4px; }
+  .expressive-code pre::-webkit-scrollbar-thumb { background: var(--sl-color-gray-4); border-radius: 2px; }
+}
+@media (max-width: 40rem) {
+  .expressive-code .frame { position: relative; }
+  .expressive-code .frame::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1.75rem; pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--sl-color-gray-6) 85%); border-radius: 0 0.5rem 0.5rem 0;
+  }
+}
