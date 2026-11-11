@@ -1,17 +1,24 @@
-/* BLine docs theme. Accent = BLine Web waypoint orange; path-element colors match the editor. */
+/* BLine docs theme. Neutrals and accent follow BLine Web's src/theme.css (charcoal surfaces, quiet
+   borders, blue actions). Orange is reserved for small brand touches; path-element colors match the editor. */
 :root {
-  --sl-color-accent-low: #3a1f0a;
-  --sl-color-accent: #ff9f43;
-  --sl-color-accent-high: #ffd8b0;
-  --sl-color-white: #f4f6f8;
-  --sl-color-gray-1: #e2e7ec;
-  --sl-color-gray-2: #c0c8d0;
-  --sl-color-gray-3: #8f9daa;
-  --sl-color-gray-4: #56626e;
-  --sl-color-gray-5: #2c3640;
-  --sl-color-gray-6: #161c21;
-  --sl-color-black: #0d1114;
+  --sl-color-accent-low: #1d3550;
+  --sl-color-accent: #58a6ff;
+  --sl-color-accent-high: #85beff;
+  --sl-color-white: #eef3f7;
+  --sl-color-gray-1: #d5dde4;
+  --sl-color-gray-2: #b4c0ca;
+  --sl-color-gray-3: #8e9eab;
+  --sl-color-gray-4: #687985;
+  --sl-color-gray-5: #252e36;
+  --sl-color-gray-6: #151a1f;
+  --sl-color-black: #0f1316;
+  --sl-color-bg-nav: var(--sl-color-black);
+  --sl-color-bg-sidebar: var(--sl-color-black);
+  --sl-color-hairline-light: var(--sl-color-gray-5);
+  --sl-color-hairline-shade: var(--sl-color-gray-5);
   --sl-content-width: 46rem;
+  --bl-orange: #ff9f43;
+  --bl-raised: #1b2228;
   --bl-blue: #58a6ff;
   --bl-purple: #a78bfa;
   --bl-green: #6bdc8b;
@@ -21,18 +28,20 @@
   --bl-canvas-grid: #1c242b;
 }
 :root[data-theme='light'] {
-  --sl-color-accent-low: #ffe6cf;
-  --sl-color-accent: #b85000;
-  --sl-color-accent-high: #5c2800;
-  --sl-color-white: #12171c;
-  --sl-color-gray-1: #1e262e;
-  --sl-color-gray-2: #36414c;
-  --sl-color-gray-3: #5a6773;
-  --sl-color-gray-4: #8e9aa5;
-  --sl-color-gray-5: #c9d1d8;
-  --sl-color-gray-6: #eef1f4;
-  --sl-color-gray-7: #f7f9fa;
+  --sl-color-accent-low: #e3edfb;
+  --sl-color-accent: #225ed0;
+  --sl-color-accent-high: #163f8c;
+  --sl-color-white: #0f1316;
+  --sl-color-gray-1: #1f2830;
+  --sl-color-gray-2: #3a4855;
+  --sl-color-gray-3: #5f6f7c;
+  --sl-color-gray-4: #8e9eab;
+  --sl-color-gray-5: #e3e8ec;
+  --sl-color-gray-6: #f4f6f8;
+  --sl-color-gray-7: #f8f9fa;
   --sl-color-black: #ffffff;
+  --bl-orange: #b85000;
+  --bl-raised: #eef1f4;
   --bl-blue: #1f64d1;
 }
 
@@ -40,14 +49,14 @@
 .bl-head { display: flex; align-items: center; gap: 0.9rem; margin-inline-end: 0.6rem; font-size: var(--sl-text-sm); }
 .bl-head a { color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
 .bl-head a:hover { color: var(--sl-color-white); }
-.bl-head .bl-head__cta { background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 0.4rem; }
-.bl-head .bl-head__cta:hover { color: var(--sl-color-black); filter: brightness(1.08); }
+.bl-head .bl-head__cta { background: var(--sl-color-white); color: var(--sl-color-black); font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 0.4rem; }
+.bl-head .bl-head__cta:hover { color: var(--sl-color-black); opacity: 0.88; }
 @media (max-width: 72rem) { .bl-head { display: none; } }
 
 /* Lesson link */
 .bl-lesson { display: flex; align-items: baseline; gap: 0.6rem; margin: 1rem 0; padding: 0.6rem 0.9rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; text-decoration: none; color: var(--sl-color-white); font-size: var(--sl-text-sm); }
-.bl-lesson:hover { border-color: var(--sl-color-accent); }
-.bl-lesson__tag { font: 600 var(--sl-text-2xs, 0.7rem)/1 var(--sl-font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--sl-color-accent); }
+.bl-lesson:hover { border-color: var(--sl-color-gray-4); background: var(--sl-color-gray-6); }
+.bl-lesson__tag { font: 600 var(--sl-text-2xs, 0.7rem)/1 var(--sl-font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--bl-orange); }
 .bl-lesson__title { font-weight: 600; }
 .bl-lesson__tag { white-space: nowrap; }
 .bl-lesson__title { min-width: 0; }
@@ -117,25 +126,6 @@
 .card .title { font-size: var(--sl-text-lg) !important; }
 .card .body { font-size: var(--sl-text-sm); }
 
-/* Sidebar: subtle current-page highlight. */
-.sidebar-content a[aria-current='page'],
-.sidebar-content a[aria-current='page']:hover,
-.sidebar-content a[aria-current='page']:focus {
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-white);
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--sl-color-accent);
-}
-
-/* Right "On this page" column: mirror the left sidebar (same heading size, same rail). */
-.right-sidebar-panel { padding-inline: 1.5rem !important; }
-starlight-toc nav > h2 { font-size: var(--sl-text-base); font-weight: 600; color: var(--sl-color-white); margin-bottom: 0.6rem; }
-starlight-toc nav > ul { border-inline-start: 1px solid var(--sl-color-gray-5); }
-starlight-toc a { padding-block: 0.25rem !important; padding-inline-end: 0 !important; padding-inline-start: calc(0.85rem + var(--depth, 0) * 0.85rem) !important; font-size: var(--sl-text-sm) !important; margin-inline-start: -1px; border-inline-start: 2px solid transparent; }
-starlight-toc a[aria-current='true'] { color: var(--sl-color-accent-high) !important; border-inline-start-color: var(--sl-color-accent); font-weight: 600; }
-:root[data-theme='light'] starlight-toc a[aria-current='true'] { color: var(--sl-color-accent) !important; }
-starlight-toc ul ul { border: 0; }
-
 /* Inline code: short chips (marked .nw at build time) never split; long ones clone the chip box when they wrap. */
 .sl-markdown-content :not(pre) > code { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .sl-markdown-content code.nw { white-space: nowrap; }
@@ -172,3 +162,97 @@ starlight-toc ul ul { border: 0; }
 [role='tab']:focus-visible, .bl-lesson:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; border-radius: 0.25rem; }
 site-search { --pagefind-ui-primary: var(--sl-color-accent); }
 #starlight__search input:focus, .pagefind-ui__search-input:focus { outline-color: var(--sl-color-accent) !important; border-color: var(--sl-color-accent) !important; box-shadow: none !important; }
+
+/* ---------- Minimal chrome (Vercel-like) ---------- */
+/* Header: "BLine / Docs" title, no tint. */
+.site-title { color: var(--sl-color-white) !important; font-weight: 600; font-size: var(--sl-text-lg) !important; }
+.bl-docs-label { color: var(--sl-color-gray-3); font-size: var(--sl-text-lg); white-space: nowrap; }
+.bl-docs-label::before { content: '/'; margin-inline-end: 0.6rem; color: var(--sl-color-gray-5); }
+header.header { border-bottom: 1px solid var(--sl-color-gray-5); }
+
+/* Search: pinned to the top of the left sidebar on desktop pages that have one. */
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] .bl-search {
+    position: fixed; z-index: 11;
+    top: calc(var(--sl-nav-height) + 0.9rem); left: var(--sl-nav-pad-x);
+    width: calc(var(--sl-sidebar-width) - 2 * var(--sl-nav-pad-x));
+  }
+  :root[data-has-sidebar] .bl-search site-search, :root[data-has-sidebar] .bl-search button[data-open-modal] { width: 100%; max-width: none; }
+  :root[data-has-sidebar] .sidebar-content { padding-top: 4.25rem !important; }
+}
+.bl-search button[data-open-modal] { background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; color: var(--sl-color-gray-3); }
+.bl-search button[data-open-modal]:hover { border-color: var(--sl-color-gray-4); color: var(--sl-color-gray-2); }
+.bl-search button[data-open-modal] kbd { background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-gray-5); border-radius: 0.3rem; }
+
+/* Left sidebar: no panel, no rails; current page is a neutral pill. */
+.sidebar-pane { border-inline-end: 0 !important; }
+.sidebar-content .large { font-size: var(--sl-text-sm) !important; font-weight: 600 !important; color: var(--sl-color-white) !important; }
+.sidebar-content ul ul { border: 0 !important; margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+.sidebar-content ul ul li { border: 0 !important; margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+.sidebar-content a { font-size: var(--sl-text-sm) !important; color: var(--sl-color-gray-3); border-radius: 0.375rem; padding-block: 0.32rem !important; padding-inline: 0.6rem !important; }
+.sidebar-content a:hover { color: var(--sl-color-white); }
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--bl-raised); color: var(--sl-color-white) !important; font-weight: 500;
+}
+.sidebar-content summary { padding-inline: 0.6rem !important; }
+.sidebar-content .top-level > li > a { font-weight: 600; color: var(--sl-color-white); }
+
+/* Right column: no divider, generous gap, small muted list with a single rail. */
+.right-sidebar { border-inline-start: 0 !important; }
+.right-sidebar-panel { padding-inline: 2rem 1.5rem !important; }
+starlight-toc nav > h2 { font-size: var(--sl-text-sm) !important; font-weight: 400 !important; color: var(--sl-color-gray-3) !important; margin-bottom: 0.75rem; }
+starlight-toc nav > ul { border-inline-start: 1px solid var(--sl-color-gray-5); }
+starlight-toc ul ul { border: 0; }
+starlight-toc a {
+  font-size: var(--sl-text-sm) !important; color: var(--sl-color-gray-3) !important; line-height: 1.4;
+  padding-block: 0.3rem !important; padding-inline-end: 0 !important;
+  padding-inline-start: calc(0.9rem + var(--depth, 0) * 0.9rem) !important;
+  margin-inline-start: -1px; border-inline-start: 1px solid transparent;
+}
+starlight-toc a:hover { color: var(--sl-color-white) !important; }
+starlight-toc a[aria-current='true'] { color: var(--sl-color-white) !important; border-inline-start-color: var(--sl-color-white); font-weight: 500; }
+
+/* Page title: no band or rule; calmer heading scale. */
+.content-panel { border-top: 0 !important; }
+.content-panel:first-child { padding-bottom: 0 !important; }
+h1#_top { font-size: clamp(1.9rem, 3vw, 2.3rem) !important; font-weight: 600; letter-spacing: -0.02em; }
+.sl-markdown-content h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.sl-markdown-content h3 { font-size: 1.2rem !important; font-weight: 600; }
+.sl-markdown-content :is(h2, h3) { color: var(--sl-color-white); }
+
+/* Content links: underlined text, accent on hover. */
+.sl-markdown-content a:not(.not-content a, .not-content) { color: var(--sl-color-white); text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 0.2em; }
+.sl-markdown-content a:not(.not-content a, .not-content):hover { text-decoration-color: var(--sl-color-white); }
+
+/* Previous / next: small label, title, chevron; no boxes. */
+.pagination-links { gap: 2rem !important; margin-top: 3rem; }
+.pagination-links a {
+  border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important;
+  color: var(--sl-color-gray-3) !important; font-size: var(--sl-text-sm) !important; align-items: flex-end !important;
+}
+.pagination-links a .link-title { color: var(--sl-color-white) !important; font-size: var(--sl-text-base) !important; font-weight: 500; line-height: 1.6; }
+.pagination-links a:hover .link-title { text-decoration: underline; text-underline-offset: 0.2em; }
+.pagination-links a svg { width: 1rem !important; height: 1rem !important; margin-bottom: 0.2rem; color: var(--sl-color-gray-3); }
+
+/* Inline code chips and tables: quieter surfaces. */
+.sl-markdown-content :not(pre) > code { background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-gray-5); border-radius: 0.3rem; padding: 0.05em 0.35em; }
+.sl-markdown-content th { color: var(--sl-color-white); font-weight: 600; font-size: var(--sl-text-sm); }
+.sl-markdown-content :is(th, td) { border-bottom: 1px solid var(--sl-color-gray-5); }
+.sl-markdown-content tr { background: none !important; }
+
+/* Mobile "On this page" bar: match the page background. */
+mobile-starlight-toc nav { background: var(--sl-color-black) !important; border-bottom: 1px solid var(--sl-color-gray-5); }
+.social-icons a, .right-group starlight-theme-select { color: var(--sl-color-gray-3) !important; }
+.social-icons a:hover { color: var(--sl-color-white) !important; }
+
+/* Asides and the expected-result box: quiet panel, colored edge and title. */
+.starlight-aside {
+  background: var(--sl-color-gray-6) !important; border: 1px solid var(--sl-color-gray-5) !important;
+  border-inline-start: 3px solid var(--sl-color-asides-border) !important; border-radius: 0.5rem; padding: 0.9rem 1.1rem !important;
+}
+.starlight-aside__title { font-size: var(--sl-text-sm) !important; }
+.starlight-aside__content { color: var(--sl-color-gray-2); }
+.bl-expect { background: var(--sl-color-gray-6) !important; border: 1px solid var(--sl-color-gray-5); border-inline-start: 3px solid var(--bl-green); border-radius: 0.5rem; padding: 0.9rem 1.1rem; }
+.bl-expect b { letter-spacing: 0.04em; }

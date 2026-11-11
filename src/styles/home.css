@@ -4,7 +4,8 @@
 :root:has(.bl-home) .content-panel { padding-top: 0; border-top: 0; }
 :root:has(.bl-home) .main-frame { overflow-x: clip; }
 
-.bl-home { --bl-line: var(--sl-color-gray-5); --bl-muted: var(--sl-color-gray-3); }
+.bl-home { --bl-line: var(--sl-color-gray-5); --bl-muted: var(--sl-color-gray-3); --bl-home-accent: 1; --sl-color-accent: #ff9f43; --sl-color-accent-low: #3a1f0a; --sl-color-accent-high: #ffd8b0; }
+:root[data-theme='light'] .bl-home { --sl-color-accent: #b85000; --sl-color-accent-low: #ffe6cf; --sl-color-accent-high: #5c2800; }
 .bl-home h1, .bl-home h2 { color: var(--sl-color-white); letter-spacing: -0.025em; }
 .bl-home a { text-decoration: none; }
 .bl-home p { margin: 0; }
@@ -105,6 +106,7 @@
 
 /* Teams page */
 .bl-teamspage { --bl-line: var(--sl-color-gray-5); --bl-muted: var(--sl-color-gray-3); margin-top: 1.5rem; }
+.bl-quote figcaption b { color: var(--bl-orange) !important; }
 .bl-teamspage h2 { margin-top: 3rem; font-size: var(--sl-text-h2); color: var(--sl-color-white); }
 .bl-sub { margin: 0.3rem 0 0 !important; color: var(--bl-muted); font-size: var(--sl-text-sm); }
 .bl-montage { position: relative; margin: 0; border-radius: 0.8rem; overflow: hidden; border: 1px solid var(--bl-line); background: #000; }

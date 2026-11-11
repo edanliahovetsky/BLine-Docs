@@ -1,0 +1,54 @@
+---
+// Starlight header with a "Docs" label after the site title. On pages with a sidebar, the search
+// button is pinned to the top of the left sidebar on desktop (see bline.css: .bl-search).
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex"><SiteTitle /><span class="bl-docs-label" aria-hidden="true">Docs</span></div>
+  <div class="sl-flex print:hidden bl-search"><Search /></div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .header {
+    display: flex;
+    gap: var(--sl-nav-gap);
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+  }
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .right-group,
+  .social-icons {
+    gap: 1rem;
+    align-items: center;
+  }
+  .social-icons::after {
+    content: '';
+    height: 1.25rem;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+  @media (min-width: 50rem) {
+    .header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-content: center;
+    }
+    .bl-search { justify-content: center; grid-column: 2; }
+    .right-group { grid-column: 3; justify-self: end; }
+  }
+</style>

@@ -43,6 +43,23 @@ export default defineConfig({
       logo: { src: './src/assets/bline-icon.svg' },
       favicon: '/favicon.svg',
       customCss: ['./src/styles/bline.css'],
+      expressiveCode: {
+        styleOverrides: {
+          borderRadius: '0.5rem',
+          borderColor: 'var(--sl-color-gray-5)',
+          codeBackground: 'var(--sl-color-gray-6)',
+          frames: {
+            frameBoxShadowCssValue: 'none',
+            editorTabBarBackground: 'var(--sl-color-gray-6)',
+            editorActiveTabBackground: 'var(--sl-color-gray-6)',
+            editorActiveTabIndicatorTopColor: 'transparent',
+            editorActiveTabIndicatorBottomColor: 'var(--sl-color-gray-4)',
+            editorTabBarBorderBottomColor: 'var(--sl-color-gray-5)',
+            terminalTitlebarBackground: 'var(--sl-color-gray-6)',
+            terminalTitlebarBorderBottomColor: 'var(--sl-color-gray-5)',
+          },
+        },
+      },
       social: [
         { icon: 'github', label: 'BLine Lib on GitHub', href: 'https://github.com/edanliahovetsky/BLine-Lib' },
         { icon: 'discourse', label: 'Chief Delphi', href: 'https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778' },
@@ -53,6 +70,7 @@ export default defineConfig({
         { tag: 'script', attrs: { src: '/js/docs.js', defer: true } },
       ],
       components: {
+        Header: './src/components/Header.astro',
         SocialIcons: './src/components/HeaderLinks.astro',
       },
       sidebar: [
