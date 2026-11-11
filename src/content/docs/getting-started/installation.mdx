@@ -1,0 +1,60 @@
+---
+title: Installation
+description: Install BLine Web and add BLine-Lib to a robot project.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+
+BLine has two parts. BLine Web is used to create paths, and BLine-Lib is used to follow them in robot code.
+
+## Requirements
+
+- WPILib 2027.0.0-alpha-7
+- Java 25
+- A robot project using Commands v2 or Commands v3
+
+## Install BLine Web
+
+BLine Web runs in the browser at [bline.run](https://bline.run/) and works offline after the first visit. The desktop app can save directly into a robot project.
+
+<Tabs syncKey="os">
+  <TabItem label="Windows">[Download for Windows x64](https://dl.bline.run/d/web/v1.0.0/windows-x64?source=docs-current)</TabItem>
+  <TabItem label="macOS">[Download for Apple silicon](https://dl.bline.run/d/web/v1.0.0/macos-aarch64?source=docs-current) or [Intel](https://dl.bline.run/d/web/v1.0.0/macos-x64?source=docs-current)</TabItem>
+  <TabItem label="Linux">[Download for Linux x64](https://dl.bline.run/d/web/v1.0.0/linux-x64?source=docs-current)</TabItem>
+</Tabs>
+
+Release files are also available on [GitHub](https://github.com/edanliahovetsky/BLine-Web/releases/tag/v1.0.0).
+
+<Lesson id="getting-started" title="Getting Started" min={3} />
+
+## Install BLine-Lib
+
+BLine-Lib is installed as a vendor library. In WPILib VS Code, open **WPILib: Manage Vendor Libraries**, select **Install new libraries (online)**, and enter the following URL:
+
+```text
+https://raw.githubusercontent.com/edanliahovetsky/BLine-Lib/wpilib-2027/BLine-Lib-2027.json
+```
+
+To install from the command line, run the following in the robot project folder:
+
+```sh
+./gradlew vendordep --url=https://raw.githubusercontent.com/edanliahovetsky/BLine-Lib/wpilib-2027/BLine-Lib-2027.json
+```
+
+:::caution
+Remove any older `BLine-Lib.json` from the `vendordeps` folder before installing. A project should contain only one BLine vendor library.
+:::
+
+## Command Frameworks
+
+BLine-Lib provides a command for each WPILib command framework.
+
+| Framework | Command class | Drive requirement |
+| --- | --- | --- |
+| Commands v3 | `FollowPath` | `Mechanism` |
+| Commands v2 | `FollowPathV2` | `Subsystem` |
+
+## Next Steps
+
+- [Quick Start](/getting-started/quick-start/): create a path and follow it on the robot.

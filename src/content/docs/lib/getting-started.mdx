@@ -1,0 +1,78 @@
+---
+title: Getting Started
+description: Configure BLine-Lib to control your drivetrain.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+In BLine-Lib, a builder is used to create path-following commands. The builder holds the drivetrain callbacks and PID controllers shared by every path. Create one builder when the drive subsystem is initialized.
+
+## Create a Builder
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+import bline.commands.FollowPath;
+import bline.following.DriveType;
+import org.wpilib.math.controller.PIDController;
+
+var paths = new FollowPath.Builder(
+    DriveType.SWERVE,
+    drive,                                   // drive Mechanism
+    drive::getPose,                          // field-relative Pose2d
+    drive::resetPose,                        // reset odometry to a pose
+    drive::getMeasuredRobotRelativeVelocity, // measured ChassisVelocities
+    drive::driveRobotRelative,               // apply robot-relative ChassisVelocities
+    new PIDController(5, 0, 0),              // translation
+    new PIDController(3, 0, 0),              // rotation
+    new PIDController(2, 0, 0)               // cross-track
+);
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+import bline.commands.FollowPathV2;
+import bline.following.DriveType;
+import org.wpilib.math.controller.PIDController;
+
+var paths = new FollowPathV2.Builder(
+    DriveType.SWERVE,
+    drive,                                   // drive Subsystem
+    drive::getPose,                          // field-relative Pose2d
+    drive::resetPose,                        // reset odometry to a pose
+    drive::getMeasuredRobotRelativeVelocity, // measured ChassisVelocities
+    drive::driveRobotRelative,               // apply robot-relative ChassisVelocities
+    new PIDController(5, 0, 0),              // translation
+    new PIDController(3, 0, 0),              // rotation
+    new PIDController(2, 0, 0)               // cross-track
+);
+```
+</TabItem>
+</Tabs>
+
+The gains above are starting values. See [Tuning](/lib/tuning/) to tune them for your robot.
+
+## Builder Arguments
+
+| Argument | Description |
+| --- | --- |
+| Drive type | `DriveType.SWERVE`, `DriveType.MECANUM`, or `DriveType.TANK`. |
+| Drive requirement | The `Mechanism` (v3) or `Subsystem` (v2) that owns the drivetrain. |
+| Pose supplier | The robot's pose in field coordinates, in meters and radians. |
+| Pose reset | Resets the robot's odometry or pose estimator to the given pose. |
+| Velocity supplier | The robot's measured robot-relative velocity: forward `vx` and sideways `vy` in m/s, counterclockwise `omega` in rad/s. |
+| Drive output | Drives the robot at the given robot-relative velocity. |
+| Controllers | Separate `PIDController` instances for translation, rotation, and cross-track. |
+
+:::note
+The velocity supplier must return measured velocity from the drivetrain, not the last commanded velocity.
+:::
+
+## Run the Command Scheduler
+
+The command scheduler must run once per robot loop. In a `TimedRobot` project, call it in `robotPeriodic()`. If the project already runs the scheduler, do not add a second call.
+
+## Next Steps
+
+- [Follow a Path](/lib/follow-a-path/): load a path file and create a command.
+- [Recipes](/lib/recipes/): builder setups for CTRE, YAGSL, and AdvantageKit drivetrains.

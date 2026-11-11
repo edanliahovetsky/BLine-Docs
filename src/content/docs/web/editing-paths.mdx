@@ -1,0 +1,56 @@
+---
+title: Editing Paths
+description: Path elements, element order, and handoffs in BLine Web.
+---
+
+import Lesson from '../../../components/Lesson.astro';
+
+In BLine, a path is an ordered list of path elements. The robot visits translation elements in the order shown in the **Elements** tab of the sidebar. Rows can be dragged to change the order. A path must end with a waypoint or a translation target.
+
+Elements are added with the tools on the left side of the canvas and edited in the properties panel below the **Elements** list.
+
+<Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
+
+## Waypoints
+
+A waypoint sets a position and a heading. Waypoints are typically used for the start of a path, scoring positions, and the end of a path.
+
+- **X (m)**, **Y (m)**: The position of the waypoint in field coordinates.
+- **Rotation (deg)**: The heading of the robot at the waypoint. The heading can also be changed by dragging the waypoint's heading handle.
+
+## Translation Targets
+
+A translation target sets a position without a heading. Translation targets are used to route the robot around obstacles without adding a heading change.
+
+## Rotation Targets
+
+A rotation target sets the heading the robot should reach at a position along a segment. Intermediate rotation targets are ignored on tank drivetrains.
+
+- **Rotation Pos (0-1)**: The position along the segment, where `0` is the start of the segment and `1` is the end.
+- **Profiled Rotation**: When enabled, the target heading changes gradually as the robot moves along the segment. When disabled, the robot turns toward the new heading immediately, within its rotation limits.
+
+<Lesson id="rotation-targets" title="Rotation targets" min={4} />
+
+## Event Triggers
+
+An event trigger runs a robot command when the robot passes its position on a segment.
+
+- **Event Pos (0-1)**: The position along the segment.
+- **Lib Key**: The name of the command registered in robot code. See [Event Triggers](/lib/event-triggers/).
+
+## Handoffs
+
+A handoff is the moment the follower switches from one translation target to the next. The robot does not stop at intermediate targets. The handoff distance for each target is shown as a dashed circle on the canvas and can be edited in the **Constraints** tab.
+
+Each target uses one of two handoff modes:
+
+- **Radius**: The follower switches targets when the robot is within the handoff distance of the target. This is the default.
+- **Progress**: The follower switches targets when the robot has traveled far enough along the segment, even if it is not close to the target.
+
+The project default is set in **File → Settings → Path Defaults** with **Default Handoff Mode** and **Default Handoff Distance (m)**.
+
+<Lesson id="handoff-modes" title="Handoff Modes" min={3} />
+
+## Next Steps
+
+- [Constraints](/web/constraints/): set velocity and acceleration limits.

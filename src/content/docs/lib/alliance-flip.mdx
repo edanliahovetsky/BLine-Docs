@@ -1,0 +1,49 @@
+---
+title: Alliance Flip and Mirror
+description: Run paths drawn on the blue side from either alliance.
+---
+
+BLine paths are drawn in blue alliance coordinates. The origin of the field coordinate system stays on the blue side for both alliances. To run a path from the red alliance, BLine-Lib flips the path when the command starts.
+
+## Flipping
+
+Call `withDefaultShouldFlip()` on the builder to flip paths when the Driver Station reports the red alliance:
+
+```java
+paths.withDefaultShouldFlip();
+```
+
+If the alliance is unknown, the path is not flipped. The alliance is checked each time a path command starts.
+
+To use a different condition, pass a supplier:
+
+```java
+paths.withShouldFlip(() -> shouldFlip());
+```
+
+:::caution
+Do not also flip or invert the drivetrain inputs for the red alliance during autonomous. BLine-Lib already flips the path.
+:::
+
+## Mirroring
+
+Mirroring reflects a path across the lengthwise centerline of the field. A path drawn for one side of the alliance zone can then run on the other side. Mirroring is set per command:
+
+```java
+var auto = paths.build(path).withShouldMirror(() -> startOnLeft);
+```
+
+## Coordinate Frames
+
+| Callback | Frame | Units |
+| --- | --- | --- |
+| `getPose()` | Field, origin at the blue alliance corner | m, rad |
+| `resetPose(pose)` | Field | m, rad |
+| `getMeasuredRobotRelativeVelocity()` | Robot: +x forward, +y left, counterclockwise positive | m/s, rad/s |
+| `driveRobotRelative(velocity)` | Robot | m/s, rad/s |
+
+To check the frames, face the robot away from the blue alliance wall and push it forward by hand. The pose X value should increase and the measured `vx` should be positive.
+
+## Field Symmetry
+
+`FlippingUtil` defines the field dimensions and symmetry used for flipping. The default is rotational symmetry.

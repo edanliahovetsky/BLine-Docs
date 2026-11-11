@@ -1,0 +1,44 @@
+---
+title: How BLine Works
+description: How BLine-Lib follows a path on every robot loop.
+---
+
+import Replay from '../../../components/Replay.astro';
+
+BLine-Lib follows a path by driving toward one target at a time. On every robot loop, it reads the robot's measured pose, compares it with the active target, and requests a robot-relative velocity from the drivetrain. Following is not time-based. If the robot is pushed off the path, it continues toward the active target from its new position.
+
+The figures on this page replay the BLine Web preview of the same practice path.
+
+## Controllers
+
+BLine-Lib uses three PID controllers:
+
+- **Translation** converts the distance remaining along the path into speed.
+- **Rotation** converts heading error into angular velocity.
+- **Cross-track** converts sideways distance from the current segment into a correction toward it.
+
+The resulting velocity is limited by the path's velocity and acceleration constraints before it is sent to the drivetrain.
+
+<Replay fig="steer" caption="The dashed line points to the active target." />
+
+## Handoffs
+
+When the robot comes within the handoff radius of a translation target, the next target becomes active. The robot does not stop at intermediate targets. A larger radius starts the turn earlier; a smaller radius brings the robot closer to the target. See [Handoffs](/web/editing-paths/#handoffs).
+
+<Replay fig="handoff" caption="The robot enters the handoff radius and turns toward the next target." />
+
+## Rotation
+
+Rotation is controlled separately from translation. A rotation target sets the heading the robot should reach at a position along a segment.
+
+<Replay fig="rotation" caption="The robot turns to face up while it continues driving right." />
+
+## Events
+
+An event trigger runs a robot command when the robot passes its position on the path. See [Event Triggers](/lib/event-triggers/).
+
+<Replay fig="event" caption="The startIntake event fires as the robot passes the purple marker." />
+
+## Ending a Path
+
+The path ends when the robot is within the end translation and rotation tolerances of the final waypoint.

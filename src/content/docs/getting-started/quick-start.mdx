@@ -1,0 +1,99 @@
+---
+title: Quick Start
+description: Create a test path in BLine Web and follow it on the robot with BLine-Lib.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+import Expect from '../../../components/Expect.astro';
+
+This guide covers creating a one-meter test path, exporting it to a robot project, and following it in autonomous.
+
+## Prerequisites
+
+- BLine Web and BLine-Lib are installed. See [Installation](/getting-started/installation/).
+- The drive subsystem can report the robot's pose and measured robot-relative velocity, and can drive at a robot-relative velocity.
+- The robot is in a clear testing area.
+
+## Create and Follow a Path
+
+<Steps>
+
+1. **Create the path.** In BLine Web, choose the **Waypoint** tool and place a start waypoint. Place a second waypoint 1 meter in front of it with the same heading.
+
+    <Lesson id="bline-fundamentals" title="BLine Fundamentals" min={5} />
+
+2. **Set test limits.** Open **File → Settings → Path Defaults**. Set **Default Max Velocity** to `0.5` m/s and **Default Max Accel** to `0.5` m/s².
+
+3. **Export the path.** Open **File → Import / Export → Export Autos Folder...** and select the robot project's `src/main/deploy` folder.
+
+    ```text
+    src/main/deploy/autos/
+    ├── config.json
+    └── paths/
+        └── first-path.json
+    ```
+
+    <Lesson id="import-export" title="Importing and Exporting" min={3} />
+
+4. **Create a builder.** The builder holds the drivetrain callbacks and controllers used by every path. See [Getting Started with BLine-Lib](/lib/getting-started/) for each argument.
+
+    <Tabs syncKey="cmd">
+    <TabItem label="Commands v3">
+    ```java
+    var paths = new FollowPath.Builder(
+        DriveType.SWERVE, drive,
+        drive::getPose, drive::resetPose,
+        drive::getMeasuredRobotRelativeVelocity,
+        drive::driveRobotRelative,
+        new PIDController(5, 0, 0),  // translation
+        new PIDController(3, 0, 0),  // rotation
+        new PIDController(2, 0, 0)   // cross-track
+    );
+    ```
+    </TabItem>
+    <TabItem label="Commands v2">
+    ```java
+    var paths = new FollowPathV2.Builder(
+        DriveType.SWERVE, drive,
+        drive::getPose, drive::resetPose,
+        drive::getMeasuredRobotRelativeVelocity,
+        drive::driveRobotRelative,
+        new PIDController(5, 0, 0),  // translation
+        new PIDController(3, 0, 0),  // rotation
+        new PIDController(2, 0, 0)   // cross-track
+    );
+    ```
+    </TabItem>
+    </Tabs>
+
+5. **Schedule the path in autonomous.** `new Path("first-path")` loads `autos/paths/first-path.json` from the deploy folder.
+
+    <Tabs syncKey="cmd">
+    <TabItem label="Commands v3">
+    ```java
+    var auto = paths.build(new Path("first-path")).withPoseReset();
+    Scheduler.getDefault().schedule(auto);
+    ```
+    </TabItem>
+    <TabItem label="Commands v2">
+    ```java
+    var auto = paths.build(new Path("first-path")).withPoseReset();
+    CommandScheduler.getInstance().schedule(auto);
+    ```
+    </TabItem>
+    </Tabs>
+
+    Complete robot classes are available for [Commands v3](/examples/BLineAutoV3.java) and [Commands v2](/examples/BLineAutoV2.java).
+
+</Steps>
+
+<Expect>The robot drives 1 meter forward and stops at the end waypoint. The command then finishes.</Expect>
+
+If the robot drives in the wrong direction, check the coordinate frames in [Alliance Flip and Mirror](/lib/alliance-flip/#coordinate-frames) before changing controller gains.
+
+## Next Steps
+
+- [Tuning](/lib/tuning/): tune the controllers at competition speeds.
+- [Event Triggers](/lib/event-triggers/): run commands along a path.
+- [Alliance Flip and Mirror](/lib/alliance-flip/): run paths from the red alliance.

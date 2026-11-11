@@ -1,0 +1,63 @@
+---
+title: Event Triggers
+description: Run commands at positions along a path.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+
+In BLine, event triggers are used to run commands while a path is being followed. Each event trigger is placed at a position along a path segment and has a **Lib Key**. When the robot passes the event trigger, BLine-Lib runs the command registered under that key. Event triggers are similar to event markers and named commands in PathPlanner.
+
+## Add an Event Trigger
+
+In BLine Web, choose the **Event** tool and click a segment of the path. In the **Elements** tab, set the **Lib Key** and **Event Pos (0-1)**. Lib Keys can be managed in **File → Settings → Event Triggers**.
+
+<Lesson id="event-triggers" title="Event triggers" min={3} />
+
+## Register a Command
+
+Register each Lib Key in robot code before the path command is scheduled. The key must match the Lib Key in the path exactly, including capitalization.
+
+<Tabs syncKey="cmd">
+<TabItem label="Commands v3">
+```java
+FollowPath.registerEventTrigger("intake", intake.runIntake());
+```
+</TabItem>
+<TabItem label="Commands v2">
+```java
+FollowPathV2.registerEventTrigger("intake", intake.runIntake());
+```
+</TabItem>
+</Tabs>
+
+A `Runnable` can be registered instead of a command for actions that finish immediately:
+
+```java
+FollowPath.registerEventTrigger("log", () -> System.out.println("Reached log event"));
+```
+
+## Command Requirements
+
+Event commands run in parallel with the path. If an event command requires a subsystem that is used by another command in the same autonomous routine, WPILib cancels one of the two commands.
+
+In Commands v2, compose autonomous routines with `BLineCommandsV2` to avoid this conflict:
+
+```java
+var auto = BLineCommandsV2.sequence(
+    paths.build(new Path("collect")).withPoseReset(),
+    paths.build(new Path("score"))
+);
+```
+
+## Ending Event Commands
+
+Event commands are not canceled when the path ends or is canceled. Cancel them when autonomous ends, for example in `teleopInit()` and `disabledInit()`.
+
+:::caution
+An event command that keeps running into teleop can hold a subsystem that the driver needs.
+:::
+
+## Related
+
+- [Library Details](/reference/library/#events): event ordering and dispatch timing.
